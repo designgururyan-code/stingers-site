@@ -16,7 +16,7 @@ Cairns Stingers AFL Masters club website. Far North Queensland.
 
 ## Project layout
 
-This project lives at `~/Dropbox/StingersSite/`.
+This project lives at `~/Sites/stingers-site/` (fresh clone, 2026-11-26). The old `~/Dropbox/StingersSite/` copy is online-only Dropbox placeholders (0-byte files, broken `.git`) — don't work there.
 
 | Path | Purpose |
 | --- | --- |
@@ -135,3 +135,97 @@ Implications:
 - **Manual fix per deploy**: SiteGround Site Tools → Speed → Caching → Dynamic Cache → kebab → Flush Cache.
 - **Permanent fix (recommended)**: in Site Tools, add `/sting/*` (or the full URL) as a Dynamic Cache exclusion. After that, `/sting/*` always hits Apache, `.htaccess` rules apply, and deploys are instantly visible.
 - Until the exclusion is set up, append a unique query string to test fresh deploys: `?cb=YYYYMMDD-HHMM`.
+
+## One-page refresh (2026-11-26) — NOT yet committed or deployed
+
+`working/v11-work.html` reworked into a one-pager (file dropped from 1.4 MB to ~450 KB; photos are now separate files).
+
+- **Nav** (desktop + drawer): Home `#top`, Training `#training`, Sponsors `#sponsors`, Connect `#connect` (footer), Register `#register`. Section ids renamed: `recruit` → `training`, `join` → `register`. A delegated click handler scrolls via Lenis and sets `currentSnapIdx`/`snapAnimating` so the hero soft-snap doesn't pull the page back.
+- **Hero headlines**: "Your midweek footy fix" / "Still got the sting" / "Stay for the mates". `CHAPTERS` now has a `line` field and `#line1` swaps with `#emWord`. Match pill is now "Training · Every Wednesday · 5 PM".
+- **Copy** rewritten in Training, About ("Serious about footy. Not ourselves."), Register ("Your jumper's waiting.") and Sponsors ("Backed by locals.").
+- **About**: `.about__photo` replaced by `.about__bg` (`about-bg.jpg`, cropped from `03background.jpeg` in the Dropbox folder) masked to fade out to the right (fades downward on mobile). "View the squad" link removed.
+- **Stinger Life** photos are frames from the club videos: `life-training.jpg`, `life-contest.jpg`, `life-mateship.jpg`, `life-travel.jpg`.
+- **Sponsors**: "Back the Stingers" moved out of Register into `.backer` under the logo strip. "Become a sponsor" opens `#sponsorModal`. The form POSTs `sponsor_enquiry_submit` to `https://cairnsstingers.com.au/` (handled by the WP theme's `inc/sponsor-enquiries.php`), falls back to `mailto:`, and sends nothing on localhost. If WordPress is removed from the root, this needs a new endpoint.
+- **Footer** simplified to brand / Training / Connect + bottom row. Old footer CSS removed.
+- **`CLUB` config object** (in the main script, just above the nav code) holds `phone`, `facebook`, `playhq`. Phone and Facebook are EMPTY, so those links stay hidden until filled in. PlayHQ is still the generic homepage.
+- New CSS lives in one block at the end of the `<style>` tag ("ONE-PAGE REFRESH").
+- To deploy to `/sting/`: upload the five new `.jpg` files as well as the HTML.
+
+### Round 2 (same day) — also not committed or deployed
+
+- **Hero**: headlines now "Get your / footy fix", "Still got / the sting", "Stay for / the mates" (`#line1`, then `.line2` holding `#preWord` + `#emWord`; `CHAPTERS` has `line`/`pre`/`em`). Subheads are two lines (`<br>` in `CHAPTERS.tag`, set with `innerHTML`); hero meta links sit lower (`.center .meta` margin-top).
+- **Hero videos**: desktop clips re-encoded from the originals as `hero-train.mp4`, `hero-play.mp4`, `hero-mates.mp4` (60fps motion-interpolated, CRF 23, far lighter than the 15 Mbps originals) and referenced by relative path. JS now pauses any video that is hidden or not the active chapter (previously all six desktop + mobile clips decoded at once). Mobile clips are unchanged.
+- **Copy** leans on training: games are "a handful a season" plus scratch matches at training; Mateship card mentions weekend hikes, futsal and get-togethers. Watson's Oval removed from the Stinger Life training card.
+- **Nav Connect** is back to the cyan Facebook-icon style (`.nav__connect`); it scrolls to `#connect` until `CLUB.facebook` is set, then opens Facebook.
+- **About fade** starts at the left edge and falls off gradually to 82%.
+- Deploying to `/sting/` now also needs the three `hero-*.mp4` files.
+- Preview gotcha: the Browser pane caches `v11-work.html`; add a `?r=N` query after edits.
+
+### Round 3 (same day) — also not committed or deployed
+
+- **Facebook**: `CLUB.facebook` = `https://www.facebook.com/groups/216604571744458`. Header Connect, the Training card "Find us on Facebook" button and the footer Facebook link all use it.
+- **Stinger Life cards 01–03 rotate photos** supplied by Ryan (originals are the 800x1000 PNGs in `~/Dropbox/StingersSite/`): `life-train-1..2.jpg` (only Ryan's own photos — he rejected video frames I added; do not add images he has not supplied), `life-contest-1..5.jpg` (5 is the whiteboard huddle), `life-mateship-1..3.jpg`. Markup is `.life-slides[data-slides][data-wipe][data-delay]`; a clock-driven ticker in the main script toggles `.is-on`/`.is-prev` (stateless so the mobile slider's cloned cards stay in step). Wipe direction differs per card (up / side / diagonal) with a slow zoom. To add a photo, add another `<img>` to the card.
+- **Card 04** still shows `life-travel.jpg`; Ryan is supplying a looping video. Swap the `<img>` for `<video src="life-travel.mp4" poster="life-travel.jpg" loop muted playsinline preload="metadata">` — CSS and play-when-visible JS for `.moment-card__photo video` are already in place.
+
+### Round 4 (same day) — also not committed or deployed
+
+- **About background** is `about-bg.jpg` (cropped from `03background.jpeg`). Stinger Life photos no longer zoom — they hold still and wipe only (Ryan found the zoom jolting).
+- **Register is "coming soon"**: the header Register button, the drawer Register link and "Register on PlayHQ" all carry `data-open-register` and open `#registerModal` ("Registrations coming soon", 2027 season) instead of going anywhere. When PlayHQ opens: remove `data-open-register` from those three, set the real link, and restore `data-link="playhq"` on `.join__primary`.
+- **Moment section removed** (the full-width "Watson's Oval #2" photo break rendered blank). Its CSS/JS remain but are inert. Sections are now 01 Hero, 02 Training, 03 About, 04 Register, 05 Sponsors.
+- **Get directions** (Training card) opens `#mapModal`: an embedded Google map of 91–97 Macnamara St, Manunda (iframe `src` is set on first open, no API key) plus a "Get directions in Google Maps" button. "Find us on Facebook" goes to the Facebook group via `CLUB.facebook`.
+- **Card 04 video is in**: `life-travel.mp4` (cropped to 4:5 from the `hf_20261126_…mp4` in the Dropbox folder, no audio) with `life-travel.jpg` as its poster.
+
+### Round 5 (same day) — upload pending
+
+- **Photos added**: `life-contest-6.jpg` (kick in a game, from `marky.webp`), `life-mateship-4.jpg` (futsal), `life-mateship-5.jpg` (picnic-table catch-up). Cards now: Training 2, Contest 6, Mateship 5.
+- **Card 04 is a two-clip reel** (`.life-reel[data-reel]`): `life-travel.mp4` (van) then `life-travel-2.mp4` (packing the suitcase), alternating via a capture-phase `ended` listener; plays only while on screen.
+- **Sponsor form endpoint** is now `https://cairnsstingers.com.au/sponsors/` (a WordPress URL) so it keeps working if a static `index.html` sits at the site root.
+- **Responsive audit** at 360 / 375 / 768 / 1024 / 1440: no horizontal overflow; two small tap targets enlarged.
+- **Upload bundle** (gitignored): `upload/site/` holds `index.html` + every local asset; `upload/cairns-stingers-onepage.zip` is the same (25 MB). Rebuild it after any edit (copy `working/v11-work.html` to `upload/site/index.html` plus changed assets). The page still loads the mobile hero clips, posters and logos from `https://cairnsstingers.com.au/sting/…` and `/wp-content/uploads/…`, so those must stay on the server.
+- **Uploading**: this Mac (iMac) has no `~/.ssh` and the Dropbox `.env` is an online-only placeholder. Ryan has an FTP login (`admin@cairnsstingers.com.au`). `upload/upload.sh` uploads over FTPS and prompts Ryan for the password in the terminal — Claude does not handle the password. `./upload.sh list` first (read-only), then `./upload.sh put <folder>`.
+
+### LIVE at the site root (2026-11-26, evening)
+
+- The one-pager was uploaded by FTP into `cairnsstingers.com.au/public_html/` as `index.html` plus assets (`about-bg.jpg`, `hero-*.mp4`, `life-*.jpg`, `life-travel*.mp4`). The server serves `index.html` ahead of WordPress's `index.php`; WordPress and its other pages (`/players/`, `/games/`, `/sponsors/` …) are untouched and still reachable by URL. **Undo:** delete `index.html` from `public_html`.
+- FTP: host `gsydm1082.siteground.biz` (the certificate is in this name, not the domain's), user `admin@cairnsstingers.com.au`, home is one level above `cairnsstingers.com.au/public_html`. `upload/upload.sh` has `list`, `homepage`, `retry <files>` and `put <folder>` modes; Ryan types the password each run.
+- First upload left six files incomplete (FTP 451 errors: `life-contest-1/3/4/5.jpg`, `life-train-4.jpg`, `life-travel.jpg`) — re-sent with `retry`; verify sizes over HTTP before assuming they are right.
+- SiteGround's cache kept serving the old WordPress homepage at `https://cairnsstingers.com.au/` (cache HIT) while `https://www.…` showed the new page. Needs a Dynamic Cache flush in Site Tools after each upload.
+- Open question from Ryan: "it needs to replace the WordPress site that's currently there too" — clarify whether the old WordPress pages should be redirected/removed, or whether he was just seeing the cached homepage.
+- **Stinger Life phone slider**: auto-advance removed (manual swipe only); cards are 86vw so only a sliver of the next card shows.
+- **FTP trouble**: six photo files (`life-contest-1/3/4/5`, `life-train-4`, `life-travel` poster) were repeatedly refused by the server (451, cut off at 0 or 32768 bytes) as JPG, under temp names, and as WebP — cause not established. In `working/` they are now `.webp`. The upload bundle is built with those six **embedded as base64 inside `upload/site/index.html`** so only the page has to upload. `upload/upload.sh sync` is the current uploader: temp name → size check → rename, and it prints the server's error on failure. Junk partial files (`life-contest-*.jpg`, `*.up`) may remain in `public_html`.
+- **2026-11-26 late**: `upload.sh sync` succeeded — `public_html/index.html` on the server is byte-identical to `upload/site/index.html` (1,164,642 bytes, five photos embedded). SiteGround's Dynamic Cache was still serving stale copies afterwards (`https://cairnsstingers.com.au/` → old WordPress homepage; `https://www.…/` → first upload) until Ryan flushes it in Site Tools. Verify with a `?cb=` query string.
+- **Publishing routine** (after any edit to `working/v11-work.html`): `python3 upload/build.py` rebuilds `upload/site/` (embeds the `.webp` photos), then Ryan runs `upload/upload.sh sync` and types the FTP password, then flushes SiteGround's Dynamic Cache. `.br-mob` is a line break that only applies at ≤680px.
+- The uploader is now just `upload/upload.sh` (login check first, temp-name upload, size check, rename). Earlier `upload2.sh`/`upload3.sh` copies were folded into it.
+
+## Quick wins (2026-11-27) — built, NOT yet uploaded
+
+Ryan's direction: the one-pager stays the front door; fixtures/honour roll are not wanted yet (few games). Make it socially engaging and funny. Running gags to thread through copy: **hamstrings, soft tissue injuries, excuses not to train**. Only use images Ryan supplies.
+
+- **Back end**: `wp/stingers-onepage.php`, a single-file WordPress *must-use* plugin (goes in `wp-content/mu-plugins/`, loads automatically, delete to remove). REST under `/wp-json/stingers/v1/`: `im-in` (GET/POST headcount for the coming Wednesday, stored in option `stg_imin`, resets after Wed 6pm Brisbane), `interest` (POST, saved as `stg_interest` posts + emails admin), `stinger-of-the-week` (GET newest `stg_sotw` post: title = name, content = line, featured image = photo). Rate-limited per visitor, honeypot field `website`. Linted with Local's PHP 8.2 but **never run on the server yet**. Install with `upload/upload.sh backend`.
+- **Front end** (`working/v11-work.html`, CSS block "QUICK WINS", JS just above the register-modal code): `API` is `/wp-json/stingers/v1/` only on the real domain; elsewhere features fall back to this browser (`?demo=1` shows a sample Stinger of the Week).
+  - **Countdown** to Wednesday 5pm Cairns time (UTC+10) in the hero pill (`[data-countdown]`, desktop only) and in the Training card (`[data-countdown-long]`); switches to "On now" 5–6pm Wednesday.
+  - **I'm in this week** (`#imin`) in the Training card: name → shared headcount and name chips; "I'm out (tight hammy)" to withdraw. Identity is a random id in `localStorage` (`stg_id`, `stg_in`).
+  - **Excuses ticker** (`.excuses`) between Training and About.
+  - **Stinger of the Week** (`#sotw`) after the ticker; hidden until a `stg_sotw` post exists.
+  - **FAQ** (`#faq`, section 04) with joke answers; Register is now 05, Sponsors 06.
+  - **Register**: button reads "Tell me when rego opens"; `#registerModal` now holds `#interestForm` (name + mobile or email).
+  - **Sponsors**: placeholder boxes replaced by dashed "Your logo here" tiles that open the sponsor enquiry modal.
+- **Next: players page.** Spec from Ryan: grid, 3 per row; each card has up to 3 photos you can scroll through, with a placeholder image by default; fields: age bracket (30s / 40s / 50s / 60s / Pension-Level), name, nickname(s), previous clubs, awards, "position I think I play", "position I actually play", bio. Players submit changes without an account; Ryan approves; **also wanted: a one-time emailed link so a player can edit their own card directly** (no passwords). Build it on the same mu-plugin. The old theme already has `inc/player-frontend.php` and a `stingers_player` post type — read those first.
+
+## Publishing is now one command (2026-11-27)
+
+- **`./publish.sh`** builds the bundle, uploads page + assets by rsync, installs the WordPress add-on (linted on the server, rolled back automatically if WordPress stops loading), runs `wp sg purge`, then checks both `https://cairnsstingers.com.au/` and the www address match the bundle byte-for-byte. No passwords. Ryan has asked that Claude does the upload and flush itself — he found the FTP-and-paste routine too much manual work.
+- **SSH**: key `~/.ssh/cairns_stingers_ed25519` on this iMac (created 2026-11-27, no passphrase), registered in SiteGround → Devs → SSH Keys Manager as `imac-2026-11-27`. Alias `stingers` in `~/.ssh/config`. WP-CLI 2.12 is on the server; active plugins include `advanced-custom-fields-pro`, `sg-cachepress` (Speed Optimizer), `sg-security`, `sg-ai-studio`.
+- The FTP scripts in `upload/` (`upload.sh`) still work but are no longer needed. The FTP 451 trouble with six photos never applied to SSH; the bundle still embeds the `.webp` photos, which is fine.
+- **Live as of 2026-11-27**: quick wins published; add-on installed at `wp-content/mu-plugins/stingers-onepage.php`. Verified live: `im-in` GET/POST/withdraw, `stinger-of-the-week` (returns `found:false` until Ryan adds one), `interest` route (honeypot path only — a real sign-up has not been tested because it emails the site admin). Leftover partial files from the FTP attempts were deleted from `public_html`.
+
+## Players page (2026-11-27) — LIVE
+
+- **Page**: `working/players/index.html` → `https://cairnsstingers.com.au/players/` (a real folder, so it now shadows the old WordPress `/players/` page). Standalone file with its own CSS/JS, same tokens as the one-pager. "Players" link added to the one-pager header and phone menu. Off the real domain it shows three sample cards.
+- **Cards**: 3 per row (2 under 1020px, 1 under 640px). Photo area 4:5 with a swipeable rail of up to 3 photos, dots and arrows; club-logo placeholder with a joke caption when there are none; age-bracket tag; name; nickname(s); "Thinks they play / Actually plays"; previous clubs; awards; bio with Read more. Nickname ticker appears once there are 3+ nicknames.
+- **Back end**: `wp/stingers-players.php` (second mu-plugin; loads after `stingers-onepage.php`, whose helpers it uses). Post type `stg_player` ("Player Cards" in wp-admin). Meta: `stg_nick`, `stg_age` (30s/40s/50s/60s/Pension-Level), `stg_clubs`, `stg_awards`, `stg_pos_think`, `stg_pos_actual`, `stg_bio`, `_stg_photos` (attachment ids, max 3), `_stg_email` (private), `_stg_pending` (a waiting edit), `_stg_tok`/`_stg_tok_exp` (hashed edit token, 7 days). Uploaded photos are tagged `_stg_owned` and only those are ever deleted.
+- **REST** (`/wp-json/stingers/v1/`): `players` GET (published cards, never the email); `players/submit` POST multipart (new card → `pending` post, needs email; change to an existing card → `_stg_pending`; both email the admin); `players/link` POST (emails an edit link if the address is on a card; always answers ok); `players/mine` GET and `players/save` POST (need `id` + `token`; save goes live immediately). Photos arrive as `photo0..2`, existing ones kept via `keep=<ids>`; real JPG/PNG/WebP only, 6 MB cap; the browser shrinks them to 1500px first.
+- **Approving**: wp-admin → Player Cards → Approvals. Approve publishes (or applies the edit) and emails the player their edit link; Reject bins it. Cards can also be edited by hand in wp-admin.
+- **Tested live 2026-11-27** with a throwaway card (since deleted): submit with photos, hidden while pending, HTML stripped, edit-link load and save, keep/replace photos, fake image rejected, suggested edit queued and applied, approvals screen renders. **Not tested**: clicking Approve/Reject in wp-admin as a logged-in user, and whether emails from the server actually arrive.
+- **Imported** the six real players from the old `stingers_player` data (Adam Ewart, Bryce Notman, David Boyles, Greg Lees, Ricky Nelson, Ryan Jackson): nickname, clubs, awards, bio, email; old "position" went into "Thinks they play", "Actually plays" left blank for them. Old photos are reused, not copied. Skipped the theme's demo entries (Tom Burke, Michael Barnes, and the "… Name" placeholders).
+- `publish.sh` now installs every `wp/*.php` and also verifies the players page.
