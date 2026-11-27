@@ -1636,6 +1636,17 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 
 /* Training layout: headline sits in the left column so the Wednesday card lines up with its top; who's-in sits under the countdown */
 .recruit__bring .recruit__title{margin-bottom:clamp(40px,5vw,72px);font-size:clamp(42px,5.6vw,78px)}
+/* Wednesday card: two text styles only. Small mono labels, plain sans values. The countdown strip is the one coloured element. */
+.wc-row{margin-bottom:26px}
+.wc-label{display:block;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.wc-big{font-family:var(--sans);font-weight:800;font-size:clamp(24px,2.25vw,31px);letter-spacing:-.025em;line-height:1.1;color:var(--ink);white-space:nowrap}
+.wc-val{font-family:var(--sans);font-weight:600;font-size:18px;line-height:1.35;color:var(--ink)}
+.wc-sub{font-family:var(--sans);font-size:14.5px;line-height:1.5;color:var(--dim);margin-top:3px}
+.wc-next{background:rgba(244,121,32,.08);border-left:2px solid var(--or);border-radius:0 3px 3px 0;padding:13px 16px}
+.wc-next .wc-label{color:var(--orl);margin-bottom:5px}
+.wc-next .wc-val{font-variant-numeric:tabular-nums}
+.wc-next .wc-val.is-live{color:#39d98a}
+.wc-note{font-family:var(--sans);font-size:14px;line-height:1.55;color:var(--mute);margin:0 0 26px;text-wrap:balance}
 .when-card .imin{margin:22px 0 28px;border-color:var(--bo);background:rgba(244,121,32,.06)}
 .recruit__shots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,20px);margin-top:clamp(36px,4.5vw,56px)}
 .when-card__shot{position:relative;aspect-ratio:1/1;margin:0;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
@@ -1653,6 +1664,10 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 #iminCard:empty{display:none}
 @media (max-width:768px){.heropanel{display:none}}
 @media (max-width:680px){.recruit__bring .recruit__title{font-size:clamp(28px,8vw,40px);margin-bottom:28px}}
+/* "Men & women · every skill level" sits straight after the "02 Come and Train" label, in quiet grey, instead of floating top right in cyan */
+.recruit__head{justify-content:flex-start;gap:10px 18px}
+.recruit__welcome{color:var(--dim)}
+@media (min-width:681px){.recruit__welcome::before{content:"";display:inline-block;width:28px;height:1px;background:var(--line-2);margin-right:18px}}
 /* intro line under the headline, then "All you need" as numbered rows with dividers (all screen sizes) */
 .recruit__bring .recruit__title{margin-bottom:22px}
 .recruit__intro{font-family:var(--sans);font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--dim);margin:0 0 clamp(36px,4.5vw,60px)}
@@ -1788,8 +1803,8 @@ body .recruit__intro,body .about__body,body .faq__sub,body .join__body,body .spo
 /* sponsors: "your logo here" tiles */
 button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
 /* a real sponsor's logo: white artwork, a bit brighter than the empty tiles, full strength on hover */
-.sponsor-logo--real{padding:10px 18px;filter:opacity(.8);border-color:transparent;background:none}
-.sponsor-logo--real:hover{filter:opacity(1);border-color:transparent;background:none}
+.sponsor-logo--real{padding:10px 18px;filter:none;opacity:.85;border-color:transparent;background:none;transition:opacity .3s ease}
+.sponsor-logo--real:hover{filter:none;opacity:1;border-color:transparent;background:none;transform:none}
 .sponsor-logo--real img{width:auto;height:100%}
 .sponsor-logo--wide{padding:18px 38px}
 .sponsor-logo--fit img{width:var(--w,100%);height:auto;max-height:100%}
@@ -1984,13 +1999,20 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
 
       <aside class="recruit__when">
         <div class="when-card" data-reveal="">
-          <div class="when-card__day">Wednesday</div>
-          <div class="when-card__time">5:00 – 6:00 PM</div>
-          <div class="when-card__count" data-countdown-long></div>
-          <div class="when-card__sep"></div>
-          <div class="when-card__venue">Watson's Oval #2, Manunda</div>
-          <div class="when-card__addr">91–97 Macnamara St, Manunda QLD 4870</div>
-          <p class="when-card__note">No booking needed. Venue occasionally moves, so check our socials before your first run.</p>
+          <div class="wc-row">
+            <span class="wc-label">When</span>
+            <div class="wc-big">Wednesdays, 5–6pm</div>
+          </div>
+          <div class="wc-row">
+            <span class="wc-label">Where</span>
+            <div class="wc-val">Watson's Oval #2, Manunda</div>
+            <div class="wc-sub">91–97 Macnamara St, Manunda QLD 4870</div>
+          </div>
+          <div class="wc-row wc-next">
+            <span class="wc-label">Next session</span>
+            <div class="wc-val" data-countdown-long></div>
+          </div>
+          <p class="wc-note">No booking needed. The venue sometimes moves, so check Facebook before your first run.</p>
           <div class="when-card__ctas">
             <a href="https://www.google.com/maps/dir/?api=1&amp;destination=91-97+Macnamara+St+Manunda+QLD+4870" class="when-cta when-cta--primary" data-open-map aria-haspopup="dialog">
               <span>Get directions</span>
@@ -2174,26 +2196,26 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
     <div class="sponsors__track">
       <a class="sponsor-logo sponsor-logo--real" href="https://www.trinity-beach-chiropractic.com/" target="_blank" rel="noopener" aria-label="Trinity Beach Chiropractic, North Queensland (opens their website)"><img src="sponsor-trinity-beach-chiropractic.png" alt="Trinity Beach Chiropractic" width="504" height="520" loading="lazy"></a>
       <a class="sponsor-logo sponsor-logo--real sponsor-logo--wide" href="https://cazalys.com.au/" target="_blank" rel="noopener" aria-label="Cazalys Cairns (opens their website)"><img src="sponsor-cazalys-cairns.png" alt="Cazalys Cairns" width="640" height="265" loading="lazy"></a>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" role="img" aria-label="Wholesale Paint Group"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Willmot Smash Repair Specialist"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:186px" role="img" aria-label="Edmonton and South Cairns Chiropractic"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:180px" role="img" aria-label="Opal Speech Pathology"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:166px" role="img" aria-label="Access by TCASS"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" role="img" aria-label="QVAC"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:170px" role="img" aria-label="Anno Studios"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:118px" role="img" aria-label="The Brass Bookie"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Wholesale Paint Group"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" role="img" aria-label="Willmot Smash Repair Specialist"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Edmonton and South Cairns Chiropractic"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" role="img" aria-label="Opal Speech Pathology"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:128px" role="img" aria-label="Access by TCASS"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:92px" role="img" aria-label="QVAC"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Anno Studios"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:98px" role="img" aria-label="The Brass Bookie"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Your logo here</b><i>Enquire</i></button>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Premium ad space</b><i>Hamstring adjacent</i></button>
       <a class="sponsor-logo sponsor-logo--real" href="https://www.trinity-beach-chiropractic.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="sponsor-trinity-beach-chiropractic.png" alt="" width="504" height="520" loading="lazy"></a>
       <a class="sponsor-logo sponsor-logo--real sponsor-logo--wide" href="https://cazalys.com.au/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="sponsor-cazalys-cairns.png" alt="" width="640" height="265" loading="lazy"></a>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" aria-hidden="true"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:186px" aria-hidden="true"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:180px" aria-hidden="true"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:166px" aria-hidden="true"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" aria-hidden="true"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:170px" aria-hidden="true"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:118px" aria-hidden="true"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" aria-hidden="true"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" aria-hidden="true"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:128px" aria-hidden="true"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:92px" aria-hidden="true"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:98px" aria-hidden="true"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Your logo here</b><i>Enquire</i></button>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Premium ad space</b><i>Hamstring adjacent</i></button>
     </div>
@@ -2654,7 +2676,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       if (longEl){
         longEl.classList.toggle('is-live', live);
         longEl.textContent = live ? 'On right now. Get down here.'
-          : 'Next session in ' + (d ? d + (d === 1 ? ' day ' : ' days ') : '') + hh + (hh === 1 ? ' hr ' : ' hrs ') + (d ? '' : mm + ' min');
+          : 'In ' + (d ? d + (d === 1 ? ' day ' : ' days ') : '') + hh + (hh === 1 ? ' hr ' : ' hrs ') + (d ? '' : mm + ' min');
       }
     }
     tick(); setInterval(tick, 1000);
