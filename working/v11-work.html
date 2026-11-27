@@ -1664,6 +1664,11 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 #iminCard:empty{display:none}
 @media (max-width:768px){.heropanel{display:none}}
 @media (max-width:680px){.recruit__bring .recruit__title{font-size:clamp(28px,8vw,40px);margin-bottom:28px}}
+/* Hero: a fine 1px diagonal pixel-line texture over the video, soft-light blend, part transparent. Delete this block (and the .hero__lines div) to remove it. */
+.hero__lines,.card__overlay::after{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;image-rendering:pixelated;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 3h1v1H0zM1 2h1v1H1zM2 1h1v1H2zM3 0h1v1H3z'/%3E%3C/svg%3E") 0 0/4px 4px repeat}
+.hero__lines{z-index:3}
+.card__overlay::after{content:""}
 /* "Men & women · every skill level" sits straight after the "02 Come and Train" label, in quiet grey, instead of floating top right in cyan */
 .recruit__head{justify-content:flex-start;gap:10px 18px}
 .recruit__welcome{color:var(--dim)}
@@ -1754,6 +1759,35 @@ body .recruit__intro,body .about__body,body .faq__sub,body .join__body,body .spo
   .sotw__line{font-size:16px;margin:0 auto}
   .sotw__more{margin-top:22px}
 }
+/* Featured Stinger, right side: three levels only. Name block, one line of text, a row of small fact tags, then a button. */
+.sotw__head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;width:min(1120px,100% - 48px);margin:0 auto 22px}
+.sotw__headsub{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.sotw__headsub:empty{display:none}
+.sotw__headsub::before{content:"";display:inline-block;width:28px;height:1px;background:var(--line-2);margin-right:16px;vertical-align:middle}
+/* club logo in the middle of the seal instead of the star */
+.sotw__crest{width:50%;height:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+/* bigger portrait, with the age bracket and jumper number on it */
+.sotw__photo-wrap{max-width:470px}
+.sotw__ptags{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.sotw__ptags[hidden]{display:none}
+.sotw__ptags b{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:var(--or);color:#0A1628;padding:5px 9px;border-radius:2px}
+.sotw__ptags b.is-num{background:rgba(10,22,40,.72);color:#fff}
+.sotw__tag.sotw__tag--truth{color:var(--or);border-color:var(--bo)}
+.sotw__actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;margin-top:28px}
+.sotw__actions .sotw__more{margin-top:0}
+.sotw__squad{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:5px;transition:color .2s ease,border-color .2s ease}
+.sotw__squad:hover{color:var(--ink);border-color:var(--ink)}
+.sotw__squad[hidden]{display:none}
+@media (max-width:760px){.sotw__photo-wrap{max-width:320px}}
+@media (max-width:680px){.sotw__head{width:100%;justify-content:center;margin-bottom:18px}.sotw__photo-wrap{max-width:230px}.sotw__actions{justify-content:center;flex-direction:column;gap:16px}.sotw__ptags{left:8px;bottom:8px}.sotw__ptags b{font-size:9px;padding:4px 6px}}
+.sotw__name{margin-top:0}
+.sotw__tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.sotw__tags[hidden]{display:none}
+.sotw__tag{font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;color:var(--ink);border:1px solid var(--line-2);border-radius:2px;padding:7px 12px;background:rgba(10,22,40,.35)}
+.sotw__tag i{font-style:normal;font-weight:400;color:var(--dim);margin-right:7px}
+.sotw__more{margin-top:28px;border:0;padding:15px 20px;background:var(--or);color:#0A1628;border-radius:2px;letter-spacing:.18em;transition:background .2s ease,color .2s ease}
+.sotw__more:hover{background:var(--ord);color:#fff}
+@media (max-width:680px){.sotw__tags{justify-content:center}.sotw__name{margin-top:6px}}
 /* Featured Stinger sits in one footy-card panel with a big faint club logo coming in from the bottom-right corner. No border or shadow. */
 .sotw__inner{position:relative;overflow:hidden;background:linear-gradient(135deg,#0e1b36,#0b172c 60%);border-radius:6px}
 .sotw__inner::after{content:"";position:absolute;right:-9%;bottom:-24%;width:58%;aspect-ratio:1;background:url(https://cairnsstingers.com.au/wp-content/uploads/2026/04/STINGERSLOGO.-2png.webp) center/contain no-repeat;opacity:.06;filter:grayscale(1) brightness(2);pointer-events:none;z-index:0}
@@ -1879,6 +1913,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
     <div class="hero__tint"></div>
     <div class="hero__vignette"></div>
     <div class="hero__grain"></div>
+    <div class="hero__lines"></div>
 
     <div class="matchpill" role="status">
       <span class="dot"></span><span class="label">Training in</span><span class="sep"></span><span data-countdown>Wednesday · 5 PM</span>
@@ -2035,22 +2070,26 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
 </div>
 
 <section class="sotw" id="sotw" hidden>
+  <div class="sotw__head"><span class="sotw__eyebrow" id="sotwEyebrow">Stinger of the Week</span><span class="sotw__headsub" id="sotwHeadSub"></span></div>
   <div class="sotw__inner">
     <div class="sotw__photo-wrap rv">
-      <div class="sotw__photo"><img id="sotwImg" src="" alt="" loading="lazy"></div>
+      <div class="sotw__photo"><img id="sotwImg" src="" alt="" loading="lazy"><span class="sotw__ptags" id="sotwPTags" hidden></span></div>
       <span class="sotw__badge" id="sotwBadge" aria-hidden="true">
         <svg class="sotw__ring" viewBox="0 0 120 120"><defs><path id="sotwArc" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
           <text><textPath href="#sotwArc" id="sotwRingText" textLength="270">STINGER OF THE WEEK ★ STINGER OF THE WEEK ★ </textPath></text></svg>
-        <svg class="sotw__star" viewBox="0 0 24 24"><path d="M12 2.6l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.8 6.2 20.2l1.5-6.5-5-4.4 6.6-.6z"/></svg>
+        <img class="sotw__crest" src="https://cairnsstingers.com.au/wp-content/uploads/2026/04/STINGERSLOGO.-2png.webp" alt="" width="64" height="64">
       </span>
     </div>
     <div class="rv">
-      <span class="sotw__eyebrow" id="sotwEyebrow">Stinger of the Week</span>
       <h2 class="sotw__name"><span class="sotw__nick" id="sotwNick" hidden></span><span class="sotw__full" id="sotwName"></span></h2>
       <span class="sotw__aka" id="sotwAka" hidden></span>
       <p class="sotw__line" id="sotwLine"></p>
+      <div class="sotw__tags" id="sotwTags" hidden></div>
       <span class="sotw__date" id="sotwDate"></span>
-      <a class="sotw__more" id="sotwMore" href="players/" hidden>Meet the rest of the squad <span aria-hidden="true">→</span></a>
+      <div class="sotw__actions">
+        <a class="sotw__more" id="sotwMore" href="players/" hidden>Meet the rest of the squad <span aria-hidden="true">→</span></a>
+        <a class="sotw__squad" id="sotwSquad" href="players/" hidden>Meet the squad <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -2196,26 +2235,26 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
     <div class="sponsors__track">
       <a class="sponsor-logo sponsor-logo--real" href="https://www.trinity-beach-chiropractic.com/" target="_blank" rel="noopener" aria-label="Trinity Beach Chiropractic, North Queensland (opens their website)"><img src="sponsor-trinity-beach-chiropractic.png" alt="Trinity Beach Chiropractic" width="504" height="520" loading="lazy"></a>
       <a class="sponsor-logo sponsor-logo--real sponsor-logo--wide" href="https://cazalys.com.au/" target="_blank" rel="noopener" aria-label="Cazalys Cairns (opens their website)"><img src="sponsor-cazalys-cairns.png" alt="Cazalys Cairns" width="640" height="265" loading="lazy"></a>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Wholesale Paint Group"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" role="img" aria-label="Willmot Smash Repair Specialist"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Edmonton and South Cairns Chiropractic"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" role="img" aria-label="Opal Speech Pathology"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:128px" role="img" aria-label="Access by TCASS"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:92px" role="img" aria-label="QVAC"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Anno Studios"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:98px" role="img" aria-label="The Brass Bookie"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Wholesale Paint Group"><img src="sponsor-wholesale-paint-group-v3.png" alt="" width="235" height="102" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" role="img" aria-label="Willmot Smash Repair Specialist"><img src="sponsor-willmot-smash-repairs-v2.png" alt="" width="216" height="101" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Edmonton and South Cairns Chiropractic"><img src="sponsor-edmonton-south-cairns-chiropractic-v2.png" alt="" width="218" height="62" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" role="img" aria-label="Opal Speech Pathology"><img src="sponsor-opal-speech-pathology-v3.png" alt="" width="289" height="90" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:128px" role="img" aria-label="Access by TCASS"><img src="sponsor-access-by-tcass-v2.png" alt="" width="184" height="92" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:92px" role="img" aria-label="QVAC"><img src="sponsor-qvac-v2.png" alt="" width="128" height="59" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Anno Studios"><img src="sponsor-anno-studios-v2.png" alt="" width="237" height="27" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:98px" role="img" aria-label="The Brass Bookie"><img src="sponsor-the-brass-bookie-v2.png" alt="" width="161" height="117" loading="lazy"></div>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Your logo here</b><i>Enquire</i></button>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Premium ad space</b><i>Hamstring adjacent</i></button>
       <a class="sponsor-logo sponsor-logo--real" href="https://www.trinity-beach-chiropractic.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="sponsor-trinity-beach-chiropractic.png" alt="" width="504" height="520" loading="lazy"></a>
       <a class="sponsor-logo sponsor-logo--real sponsor-logo--wide" href="https://cazalys.com.au/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="sponsor-cazalys-cairns.png" alt="" width="640" height="265" loading="lazy"></a>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" aria-hidden="true"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" aria-hidden="true"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:128px" aria-hidden="true"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:92px" aria-hidden="true"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
-      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:98px" aria-hidden="true"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-wholesale-paint-group-v3.png" alt="" width="235" height="102" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" aria-hidden="true"><img src="sponsor-willmot-smash-repairs-v2.png" alt="" width="216" height="101" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-edmonton-south-cairns-chiropractic-v2.png" alt="" width="218" height="62" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" aria-hidden="true"><img src="sponsor-opal-speech-pathology-v3.png" alt="" width="289" height="90" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:128px" aria-hidden="true"><img src="sponsor-access-by-tcass-v2.png" alt="" width="184" height="92" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:92px" aria-hidden="true"><img src="sponsor-qvac-v2.png" alt="" width="128" height="59" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-anno-studios-v2.png" alt="" width="237" height="27" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:98px" aria-hidden="true"><img src="sponsor-the-brass-bookie-v2.png" alt="" width="161" height="117" loading="lazy"></div>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Your logo here</b><i>Enquire</i></button>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Premium ad space</b><i>Hamstring adjacent</i></button>
     </div>
@@ -2753,7 +2792,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       if (j.photo){ img.src = j.photo; img.alt = j.name; sec.querySelector('.sotw__inner').style.setProperty('--ghost', 'url("' + String(j.photo).replace(/["\\\n]/g, '') + '")'); } else { img.closest('.sotw__photo-wrap').hidden = true; sec.querySelector('.sotw__inner').style.gridTemplateColumns = '1fr'; }
       sec.hidden = false;
     }
-    if (/[?&]demo=2/.test(location.search)){ api = function(){ return Promise.resolve({players:[{name:'Sample Player',nick:'Hammy, Soft Tissue',id:1,bio:'Sample only. Has never knowingly stretched. Second sentence that should not show.',pos_think:'Midfield',pos_actual:'Bench',photos:[{url:'life-train-1.jpg'}]}]}); }; featured(); }
+    if (/[?&]demo=2/.test(location.search)){ api = function(){ return Promise.resolve({players:[{name:'Sample Player',nick:'Hammy, Soft Tissue',id:1,bio:'Sample only. Has never knowingly stretched. Second sentence that should not show.',pos_think:'Midfield',pos_actual:'Bench',age:'40s',number:'26',photos:[{url:'life-train-1.jpg'}]}]}); }; featured(); }
     else if (/[?&]demo=1/.test(location.search)) show({found: true, name: 'Your Name Here', line: 'Sample only. Turned up, stretched for the first time since 2019, and still pulled something.', photo: 'life-train-1.jpg', date: 'this week'});
     else api('stinger-of-the-week').then(function(j){ if (j && j.found && j.name) show(j); else featured(); }).catch(function(){});
     // No Stinger of the Week yet: feature a player card instead (a different one each day)
@@ -2773,14 +2812,28 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         if (line.length < bio.length) line = line.replace(/[.,;:\s]+$/, '') + '…';
         const pos = [p.pos_think ? 'Thinks they play: ' + p.pos_think : '', p.pos_actual ? 'Actually plays: ' + p.pos_actual : ''].filter(Boolean).join('\n');
         document.getElementById('sotwEyebrow').textContent = 'Featured Stinger';
+        document.getElementById('sotwHeadSub').textContent = 'A different player every day';
         document.getElementById('sotwRingText').textContent = 'FEATURED STINGER ★ FEATURED STINGER ★ ';
         show({found: true, name: p.name, line: line || pos, photo: (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].large || p.photos[0])) || '', date: ''});
-        document.getElementById('sotwDate').textContent = line ? pos : '';
+        document.getElementById('sotwDate').textContent = '';
         const nicks = (p.nick || '').split(',').map(function(n){ return n.trim(); }).filter(Boolean);
-        if (nicks.length){
-          const nk = document.getElementById('sotwNick'); nk.textContent = '“' + nicks[0] + '”'; nk.hidden = false;
-          if (nicks.length > 1){ const aka = document.getElementById('sotwAka'); aka.textContent = 'Also answers to ' + nicks.slice(1).join(', '); aka.hidden = false; }
-        }
+        if (nicks.length){ const nk = document.getElementById('sotwNick'); nk.textContent = '“' + nicks[0] + '”'; nk.hidden = false; }
+        // The small facts sit in one row of tags: positions, then any other nicknames
+        const tags = document.getElementById('sotwTags'); tags.innerHTML = '';
+        [['Thinks they play', p.pos_think], ['Actually plays', p.pos_actual], ['Also answers to', nicks.slice(1).join(', ')]].forEach(function(t){
+          if (!t[1]) return;
+          const el = document.createElement('span'); el.className = 'sotw__tag';
+          if (t[0] === 'Actually plays') el.className += ' sotw__tag--truth';
+          const k = document.createElement('i'); k.textContent = t[0]; el.appendChild(k); el.appendChild(document.createTextNode(t[1]));
+          tags.appendChild(el);
+        });
+        tags.hidden = !tags.children.length;
+        // Age bracket and jumper number sit on the photo, as on the player cards
+        const pt = document.getElementById('sotwPTags'); pt.innerHTML = '';
+        if (p.age){ const a = document.createElement('b'); a.textContent = p.age; pt.appendChild(a); }
+        if (p.number){ const n = document.createElement('b'); n.className = 'is-num'; n.textContent = '#' + p.number; pt.appendChild(n); }
+        pt.hidden = !pt.children.length;
+        document.getElementById('sotwSquad').hidden = false;
         const more = document.getElementById('sotwMore'), url = 'players/#p-' + p.id;
         more.href = url; more.firstChild.textContent = 'See the full card ';
         [sec.querySelector('.sotw__photo-wrap'), sec.querySelector('.sotw__name')].forEach(function(n){
