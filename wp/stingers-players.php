@@ -211,9 +211,15 @@ function stg_player_send_link($post_id, $intro) {
     return wp_mail($email, 'Your Stingers player card', $body);
 }
 
+/** Where player-card notices go: the 'stg_notify_email' option if set (wp option update stg_notify_email you@example.com), else the site admin. */
+function stg_player_notify_to() {
+    $to = sanitize_email((string) get_option('stg_notify_email', ''));
+    return ($to && is_email($to)) ? $to : get_option('admin_email');
+}
+
 function stg_player_notify_admin($subject, $lines) {
     $body = implode("\n", $lines) . "\n\nApprove or reject: " . admin_url('edit.php?post_type=stg_player&page=stg-approvals');
-    wp_mail(get_option('admin_email'), $subject, $body);
+    wp_mail(stg_player_notify_to(), $subject, $body);
 }
 
 /* ---------- storage ---------- */
@@ -299,9 +305,12 @@ add_action('rest_api_init', function () {
             if (!stg_p_rate_ok('plink', 5, 3600)) { return stg_p_reply(array('error' => 'Too many tries. Give it an hour.'), 429); }
             $email = isset($p['email']) ? sanitize_email((string) $p['email']) : '';
             if ($email && is_email($email)) {
-                $posts = get_posts(array('post_type' => 'stg_player', 'post_status' => 'publish', 'numberposts' => 3, 'meta_key' => '_stg_email', 'meta_value' => $email));
+                // 'draft' = a registered player whose card has not been filled in yet (hidden until they save it)
+                $posts = get_posts(array('post_type' => 'stg_player', 'post_status' => array('publish', 'draft'), 'numberposts' => 3, 'meta_key' => '_stg_email', 'meta_value' => $email));
                 foreach ($posts as $post) {
-                    stg_player_send_link($post->ID, 'Here is the link to edit your player card.');
+                    stg_player_send_link($post->ID, $post->post_status === 'draft'
+                        ? 'Your player card is waiting for you. Fill it in and it goes up on the players page as soon as you save.'
+                        : 'Here is the link to edit your player card.');
                 }
             }
             return stg_p_reply(array('ok' => true));
@@ -327,7 +336,7 @@ add_action('rest_api_init', function () {
 
             if (!empty($p['token']) && stg_player_token_ok($id, (string) $p['token'])) {
                 wp_trash_post($id);   // recoverable from the bin for 30 days
-                wp_mail(get_option('admin_email'), 'Player card removed — ' . $name,
+                wp_mail(stg_player_notify_to(), 'Player card removed — ' . $name,
                     $name . " removed their own card using their edit link." . ($note !== '' ? "\n\nNote: " . $note : '')
                     . "\n\nIt is in the bin if it needs restoring: " . admin_url('edit.php?post_status=trash&post_type=stg_player'));
                 return stg_p_reply(array('ok' => true, 'removed' => true));
@@ -346,7 +355,7 @@ add_action('rest_api_init', function () {
         'callback'            => function (WP_REST_Request $req) {
             $id   = (int) $req->get_param('id');
             $post = $id ? get_post($id) : null;
-            if (!$post || $post->post_type !== 'stg_player' || $post->post_status !== 'publish' || !stg_player_token_ok($id, (string) $req->get_param('token'))) {
+            if (!$post || $post->post_type !== 'stg_player' || !in_array($post->post_status, array('publish', 'draft'), true) || !stg_player_token_ok($id, (string) $req->get_param('token'))) {
                 return stg_p_reply(array('error' => 'That edit link has expired or is not right. Ask for a fresh one.'), 403);
             }
             return stg_p_reply(array('player' => stg_player_public($post)));
@@ -361,7 +370,7 @@ add_action('rest_api_init', function () {
             $p    = $req->get_params();
             $id   = isset($p['player_id']) ? (int) $p['player_id'] : 0;
             $post = $id ? get_post($id) : null;
-            if (!$post || $post->post_type !== 'stg_player' || $post->post_status !== 'publish' || !stg_player_token_ok($id, isset($p['token']) ? (string) $p['token'] : '')) {
+            if (!$post || $post->post_type !== 'stg_player' || !in_array($post->post_status, array('publish', 'draft'), true) || !stg_player_token_ok($id, isset($p['token']) ? (string) $p['token'] : '')) {
                 return stg_p_reply(array('error' => 'That edit link has expired or is not right. Ask for a fresh one.'), 403);
             }
             if (!stg_p_rate_ok('psave', 20, 3600)) { return stg_p_reply(array('error' => 'Easy on the save button. Try again shortly.'), 429); }
@@ -370,6 +379,8 @@ add_action('rest_api_init', function () {
             $before = stg_player_public($post);
             $photos = stg_player_merge_photos($id, isset($p['keep']) ? $p['keep'] : '', $req->get_file_params());
             stg_player_apply($id, $name, stg_player_input($p), $photos);
+            $was_hidden = ($post->post_status === 'draft');
+            if ($was_hidden) { wp_update_post(array('ID' => $id, 'post_status' => 'publish')); }   // first save puts the card up
             $after  = stg_player_public(get_post($id));
 
             $changes = array();
@@ -384,9 +395,9 @@ add_action('rest_api_init', function () {
             }
             if ($changes) {
                 wp_mail(
-                    get_option('admin_email'),
-                    'Player card edited — ' . $after['name'],
-                    $before['name'] . " changed their own card using their edit link. It is already live.\n\n" . implode("\n\n", $changes)
+                    stg_player_notify_to(),
+                    ($was_hidden ? 'New player card is up — ' : 'Player card edited — ') . $after['name'],
+                    $before['name'] . ($was_hidden ? " filled in their card for the first time using their edit link. It is now live.\n\n" : " changed their own card using their edit link. It is already live.\n\n") . implode("\n\n", $changes)
                     . "\n\nSee it: " . home_url('/players/') . "\nFix or undo it: " . admin_url('post.php?post=' . (int) $id . '&action=edit')
                 );
             }

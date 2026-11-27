@@ -245,3 +245,11 @@ Ryan's direction: the one-pager stays the front door; fixtures/honour roll are n
 - **Players page nav** now uses the home page's nav and drawer CSS (copied verbatim from `v11-work.html` at build of that change) and the same items: Home, Training, Players, Sponsors, Connect (Facebook), Register. If the home nav changes, update `working/players/index.html` to match.
 - **Subhead** on the players page: "Every card here was written by the player on it. If not, the admin wrote it for them, which explains a lot."
 - Tested live with a throwaway card (deleted): stranger's email not attached, removal request leaves the card up and appears in Approvals, wrong token cannot remove, valid token removes at once.
+
+## 2026 roster cards + featured player (2026-11-27, late) — LIVE, not committed
+
+- **Roster**: the 37 active 2026 players (PlayHQ → Competitions → Completed → AFL Masters Queensland Inc. 2026 → Participants; emails are only on each participant's own page) now each have a `stg_player` card with their PlayHQ email in `_stg_email`. The six existing cards already matched. The other 31 were created as **`draft`** (hidden from the site) with meta `_stg_roster` = `2026`. Nobody was emailed. Emails are not stored in the repo.
+- **Self-serve**: `players/link`, `players/mine` and `players/save` now accept `draft` cards. A player taps "Email me my edit link", enters their PlayHQ email, fills the card in, and the first save publishes it and emails the admin ("New player card is up"). No admin step needed. Cancelled registrations, volunteers and the duplicate coach row were left out.
+- **Not tested**: the draft → link → first-save path on the live server (it would email a real player), and whether server emails arrive at all.
+- **Home page featured player**: when there is no Stinger of the Week post, `#sotw` shows a "Featured Stinger" from the published player cards (ones with a photo first, a different one each day) with a "Meet the rest of the squad" link. A Stinger of the Week post takes over as soon as one exists.
+- **Player-card notices** (new card, suggested edit, removal, direct edit) go to the address in the WordPress option `stg_notify_email` (set to Ryan's own Gmail on the server, not stored in the repo); falls back to the site admin email. Rego-interest and sponsor-enquiry emails still go to the site admin (club Gmail).

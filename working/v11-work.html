@@ -1663,6 +1663,9 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .sotw__eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--or)}
 .sotw__name{font-family:var(--sans);font-weight:800;font-size:clamp(40px,6vw,84px);letter-spacing:-.03em;line-height:1;color:var(--ink);margin:14px 0 18px;overflow-wrap:anywhere}
 .sotw__line{font-family:var(--sans);font-size:clamp(17px,1.6vw,21px);line-height:1.55;color:var(--dim);max-width:44ch}
+.sotw__more{display:inline-flex;gap:10px;align-items:center;margin-top:26px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--or);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:6px}
+.sotw__more:hover{color:var(--ink)}
+.sotw__more[hidden]{display:none}
 .sotw__date{display:block;margin-top:22px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 @media (max-width:760px){
   .sotw__inner{grid-template-columns:1fr;gap:36px}
@@ -1934,13 +1937,14 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
   <div class="sotw__inner">
     <div class="sotw__photo-wrap rv">
       <div class="sotw__photo"><img id="sotwImg" src="" alt="" loading="lazy"></div>
-      <span class="sotw__badge" aria-hidden="true">Stinger<br>of the<br>week</span>
+      <span class="sotw__badge" id="sotwBadge" aria-hidden="true">Stinger<br>of the<br>week</span>
     </div>
     <div class="rv">
-      <span class="sotw__eyebrow">Stinger of the Week</span>
+      <span class="sotw__eyebrow" id="sotwEyebrow">Stinger of the Week</span>
       <h2 class="sotw__name" id="sotwName"></h2>
       <p class="sotw__line" id="sotwLine"></p>
       <span class="sotw__date" id="sotwDate"></span>
+      <a class="sotw__more" id="sotwMore" href="players/" hidden>Meet the rest of the squad <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -2626,7 +2630,25 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       sec.hidden = false;
     }
     if (/[?&]demo=1/.test(location.search)) show({found: true, name: 'Your Name Here', line: 'Sample only. Turned up, stretched for the first time since 2019, and still pulled something.', photo: 'life-train-1.jpg', date: 'this week'});
-    else api('stinger-of-the-week').then(show).catch(function(){});
+    else api('stinger-of-the-week').then(function(j){ if (j && j.found && j.name) show(j); else featured(); }).catch(function(){});
+    // No Stinger of the Week yet: feature a player card instead (a different one each day)
+    function featured(){
+      api('players').then(function(j){
+        const list = ((j && j.players) || []).filter(function(p){ return p.bio || p.pos_think || p.pos_actual || (p.photos && p.photos.length); });
+        if (!list.length) return;
+        const withPhoto = list.filter(function(p){ return p.photos && p.photos.length; });
+        const pool = withPhoto.length ? withPhoto : list;
+        const p = pool[Math.floor(Date.now() / 86400000) % pool.length];
+        let line = p.bio || '';
+        if (line.length > 240) line = line.slice(0, 237).replace(/\s+\S*$/, '') + '…';
+        const pos = [p.pos_think ? 'Thinks they play: ' + p.pos_think : '', p.pos_actual ? 'Actually plays: ' + p.pos_actual : ''].filter(Boolean).join(' · ');
+        document.getElementById('sotwEyebrow').textContent = 'Featured Stinger';
+        document.getElementById('sotwBadge').innerHTML = 'Featured<br>Stinger';
+        show({found: true, name: p.nick ? p.name + ' “' + p.nick.split(',')[0].trim() + '”' : p.name, line: line || pos, photo: (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].large || p.photos[0])) || '', date: ''});
+        document.getElementById('sotwDate').textContent = line ? pos : '';
+        document.getElementById('sotwMore').hidden = false;
+      }).catch(function(){});
+    }
   })();
 
   // ============ REGISTER: "tell me when rego opens" ============
