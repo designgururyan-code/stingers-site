@@ -1424,6 +1424,8 @@ a{color:inherit;text-decoration:none}
 .about__split{position:relative;min-height:clamp(380px,38vw,560px);align-items:center}
 .about__spacer{min-height:1px}
 .about__title{max-width:16ch}
+/* three stacked lines: "Serious" / "about footy." / "Not ourselves." (phones drop the breaks and let it flow) */
+@media (min-width:681px){.about__title{max-width:none;white-space:nowrap}}
 .about__bg{
   position:absolute;z-index:-1;pointer-events:none;
   top:calc(-1 * var(--about-pt));bottom:calc(-1 * clamp(36px,5vw,64px));
@@ -1651,6 +1653,22 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 #iminCard:empty{display:none}
 @media (max-width:768px){.heropanel{display:none}}
 @media (max-width:680px){.recruit__bring .recruit__title{font-size:clamp(28px,8vw,40px);margin-bottom:28px}}
+/* intro line under the headline, then "All you need" as numbered rows with dividers (all screen sizes) */
+.recruit__bring .recruit__title{margin-bottom:22px}
+.recruit__intro{font-family:var(--sans);font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--dim);margin:0 0 clamp(36px,4.5vw,60px)}
+.recruit__cards{grid-template-columns:1fr;gap:0;max-width:560px}
+.bring-card{display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:start;padding:20px 0;border-top:1px solid var(--line-2)}
+.bring-card:last-child{border-bottom:1px solid var(--line-2)}
+.bring-card::before{display:none}
+.bring-card__num{grid-row:1 / span 2;align-self:start;margin-bottom:0;min-width:52px}
+.bring-card h3{grid-column:2;grid-row:1;margin-bottom:4px}
+.bring-card p{grid-column:2;grid-row:2;max-width:none}
+/* ONE subhead style for the paragraph under every section headline (hero excluded). `body` prefix so it beats the per-section rules wherever they sit. */
+body .recruit__intro,body .about__body,body .faq__sub,body .join__body,body .sponsors__sub,body .sotw__line{font-family:var(--sans);font-size:18px;font-weight:400;line-height:1.6;letter-spacing:0;color:var(--dim)}
+@media (max-width:680px){body .recruit__intro,body .about__body,body .faq__sub,body .join__body,body .sponsors__sub,body .sotw__line{font-size:16px}}
+/* subheads and short supporting lines: even out the line lengths so no line is left much shorter than the rest */
+.bring-card p,.recruit__intro,.sponsors__sub,.faq__sub,.join__sub,.join__body,.join__sponsor__body,.sotw__line,.when-card__note,.about__body p,.about__body,.modal__lead{text-wrap:balance}
+@media (max-width:680px){.recruit__bring .recruit__title{margin-bottom:14px}.recruit__intro{margin-bottom:30px}.recruit__cards{gap:0;max-width:none}.bring-card{padding:18px 0;column-gap:18px}.bring-card__num{min-width:0}}
 
 /* excuses ticker */
 .excuses{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--c3);padding:18px 0}
@@ -1769,6 +1787,16 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 
 /* sponsors: "your logo here" tiles */
 button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
+/* a real sponsor's logo: white artwork, a bit brighter than the empty tiles, full strength on hover */
+.sponsor-logo--real{padding:10px 18px;filter:opacity(.8);border-color:transparent;background:none}
+.sponsor-logo--real:hover{filter:opacity(1);border-color:transparent;background:none}
+.sponsor-logo--real img{width:auto;height:100%}
+.sponsor-logo--wide{padding:18px 38px}
+.sponsor-logo--fit img{width:var(--w,100%);height:auto;max-height:100%}
+/* twelve tiles now, so the strip takes longer to go round at the same speed */
+.sponsors__track{animation-duration:90s}
+@media (max-width:680px){.sponsors__track{animation-duration:48s}}
+.sponsor-logo--wide img{width:100%;height:auto;max-height:100%}
 .sponsor-logo--empty{
   flex-direction:column;gap:6px;border-style:dashed;border-color:var(--line-2);filter:none;background:transparent;
   font-family:var(--mono)!important;text-transform:uppercase;text-align:center;
@@ -1933,22 +1961,23 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
           in years?<br>
           <span class="em">Perfect.</span>
         </h2>
-        <span class="recruit__label" data-reveal="">What to bring</span>
+        <p class="recruit__intro">No fitness test. No experience needed. Just turn up.</p>
+        <span class="recruit__label" data-reveal="">All you need</span>
         <div class="recruit__cards">
           <div class="bring-card" data-reveal="">
             <span class="bring-card__num">01</span>
             <h3>Boots or runners</h3>
-            <p>Whatever's in the cupboard.<br class="br-mob"> We keep a few spare pairs.</p>
+            <p>Whatever's at the back of the cupboard. Runners are fine if the boots have perished.</p>
           </div>
           <div class="bring-card" data-reveal="">
             <span class="bring-card__num">02</span>
-            <h3>A water bottle</h3>
-            <p>It's Cairns. You'll want it.</p>
+            <h3>Water. More than you think.</h3>
+            <p>It's Cairns. You'll sweat walking from the car.</p>
           </div>
           <div class="bring-card" data-reveal="">
             <span class="bring-card__num">03</span>
-            <h3>An ice pack for tomorrow</h3>
-            <p>Trust us. Your hamstrings will be in touch.</p>
+            <h3>Stories about how good you were</h3>
+            <p>Nobody can check. That's the beauty of it.</p>
           </div>
         </div>
       </div>
@@ -1961,7 +1990,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
           <div class="when-card__sep"></div>
           <div class="when-card__venue">Watson's Oval #2, Manunda</div>
           <div class="when-card__addr">91–97 Macnamara St, Manunda QLD 4870</div>
-          <p class="when-card__note">No booking, no fitness test. Venue occasionally moves, so check our socials before your first run.</p>
+          <p class="when-card__note">No booking needed. Venue occasionally moves, so check our socials before your first run.</p>
           <div class="when-card__ctas">
             <a href="https://www.google.com/maps/dir/?api=1&amp;destination=91-97+Macnamara+St+Manunda+QLD+4870" class="when-cta when-cta--primary" data-open-map aria-haspopup="dialog">
               <span>Get directions</span>
@@ -2013,7 +2042,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
 
       <div class="about__copy">
         <span class="about__eyebrow" data-reveal=""><span class="num">03</span>About the club</span>
-        <h2 class="about__title" data-reveal="">Serious about footy. <span class="em">Not ourselves.</span></h2>
+        <h2 class="about__title" data-reveal="">Serious<br> about footy.<br> <span class="em">Not ourselves.</span></h2>
         <div class="about__body" data-reveal="">
           <p>The Cairns Stingers play AFL Masters: footy for the over-35s, and anyone close enough. Men and women, first-timers and 300-gamers, people who'd never otherwise cross paths.</p>
           <p>Wednesday training is the heart of the club. A handful of games and carnivals each season are the bonus, and you'll walk off as mates either way.</p>
@@ -2137,28 +2166,36 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
     <div class="sponsors__head">
       <span class="sponsors__eyebrow" data-reveal=""><span class="num">06</span>Partners</span>
       <h2 class="sponsors__title" id="sponsors-title" data-reveal="">Backed by <span class="em">locals.</span></h2>
-      <p class="sponsors__sub" data-reveal="">This is where the Far North Queensland businesses that keep the lights on and the boots laced will go. The spots are open. So is the strapping tape budget.</p>
+      <p class="sponsors__sub" data-reveal="">The Far North Queensland businesses that keep the lights on and the boots laced. There's room for a few more, and the strapping tape budget isn't going to fund itself.</p>
     </div>
   </div>
 
-  <div class="sponsors__marquee" aria-label="Sponsor spots available" data-reveal="">
+  <div class="sponsors__marquee" aria-label="Sponsors, and sponsor spots available" data-reveal="">
     <div class="sponsors__track">
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Your logo here</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>This could be you</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Prime real estate</b><i>Seen at every session</i></button>
+      <a class="sponsor-logo sponsor-logo--real" href="https://www.trinity-beach-chiropractic.com/" target="_blank" rel="noopener" aria-label="Trinity Beach Chiropractic, North Queensland (opens their website)"><img src="sponsor-trinity-beach-chiropractic.png" alt="Trinity Beach Chiropractic" width="504" height="520" loading="lazy"></a>
+      <a class="sponsor-logo sponsor-logo--real sponsor-logo--wide" href="https://cazalys.com.au/" target="_blank" rel="noopener" aria-label="Cazalys Cairns (opens their website)"><img src="sponsor-cazalys-cairns.png" alt="Cazalys Cairns" width="640" height="265" loading="lazy"></a>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" role="img" aria-label="Wholesale Paint Group"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" role="img" aria-label="Willmot Smash Repair Specialist"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:186px" role="img" aria-label="Edmonton and South Cairns Chiropractic"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:180px" role="img" aria-label="Opal Speech Pathology"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:166px" role="img" aria-label="Access by TCASS"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" role="img" aria-label="QVAC"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:170px" role="img" aria-label="Anno Studios"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:118px" role="img" aria-label="The Brass Bookie"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Your logo here</b><i>Enquire</i></button>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Premium ad space</b><i>Hamstring adjacent</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Your logo here</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Vacant lot</b><i>Ocean glimpses</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor aria-haspopup="dialog"><b>Insert business here</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Your logo here</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>This could be you</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Prime real estate</b><i>Seen at every session</i></button>
+      <a class="sponsor-logo sponsor-logo--real" href="https://www.trinity-beach-chiropractic.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="sponsor-trinity-beach-chiropractic.png" alt="" width="504" height="520" loading="lazy"></a>
+      <a class="sponsor-logo sponsor-logo--real sponsor-logo--wide" href="https://cazalys.com.au/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="sponsor-cazalys-cairns.png" alt="" width="640" height="265" loading="lazy"></a>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:168px" aria-hidden="true"><img src="sponsor-wholesale-paint-group.png" alt="" width="235" height="102" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:150px" aria-hidden="true"><img src="sponsor-willmot-smash-repairs.png" alt="" width="216" height="101" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:186px" aria-hidden="true"><img src="sponsor-edmonton-south-cairns-chiropractic.png" alt="" width="218" height="62" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:180px" aria-hidden="true"><img src="sponsor-opal-speech-pathology.png" alt="" width="289" height="90" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:166px" aria-hidden="true"><img src="sponsor-access-by-tcass.png" alt="" width="184" height="92" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:132px" aria-hidden="true"><img src="sponsor-qvac.png" alt="" width="128" height="59" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:170px" aria-hidden="true"><img src="sponsor-anno-studios.png" alt="" width="237" height="27" loading="lazy"></div>
+      <div class="sponsor-logo sponsor-logo--real sponsor-logo--fit" style="--w:118px" aria-hidden="true"><img src="sponsor-the-brass-bookie.png" alt="" width="161" height="117" loading="lazy"></div>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Your logo here</b><i>Enquire</i></button>
       <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Premium ad space</b><i>Hamstring adjacent</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Your logo here</b><i>Enquire</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Vacant lot</b><i>Ocean glimpses</i></button>
-      <button type="button" class="sponsor-logo sponsor-logo--empty" data-open-sponsor tabindex="-1" aria-hidden="true"><b>Insert business here</b><i>Enquire</i></button>
     </div>
   </div>
 
@@ -2167,7 +2204,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       <div class="backer__copy">
         <span class="join__sponsor__label">For business</span>
         <h3 class="join__sponsor__title">Back the Stingers.</h3>
-        <p class="join__sponsor__body">Put your name on the jumper and in front of the club, our families and the Cairns footy community. We keep sponsorship simple, local and good value. Tell us what you have in mind.</p>
+        <p class="join__sponsor__body">Put your name on the jumper and in front of the club, our families and the Cairns footy community. We keep sponsorship simple, local and good value. Enquire about our packages.</p>
       </div>
       <button type="button" class="join__sponsor__cta backer__cta" data-open-sponsor aria-haspopup="dialog">
         <span>Become a sponsor</span>
