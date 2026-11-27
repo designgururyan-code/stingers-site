@@ -2496,7 +2496,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
     facebook: 'https://www.facebook.com/groups/216604571744458',                            // full Facebook page URL — Facebook links appear once set
     playhq: 'https://www.playhq.com/',       // swap for the club's own PlayHQ registration link
     email: 'cairnsstingers@gmail.com',
-    enquiryEndpoint: 'https://cairnsstingers.com.au/sponsors/'   // WordPress theme handles `sponsor_enquiry_submit` POSTs
+    enquiryEndpoint: '/wp-json/stingers/v1/sponsor-enquiry'   // handled by wp/stingers-onepage.php
   };
   document.querySelectorAll('[data-link]').forEach(function(el){
     const key = el.dataset.link, val = CLUB[key];
@@ -2818,17 +2818,9 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         showDone();
         return;
       }
-      const sameOrigin = CLUB.enquiryEndpoint.indexOf(location.origin + '/') === 0;
       submitBtn.disabled = true;
-      fetch(CLUB.enquiryEndpoint, {
-        method: 'POST',
-        body: new URLSearchParams(fields),
-        mode: sameOrigin ? 'same-origin' : 'no-cors',
-        credentials: 'omit'
-      }).then(function(r){
-        if (sameOrigin && !r.ok) throw new Error('bad status');
-        showDone();
-      }).catch(mailFallback).then(function(){ submitBtn.disabled = false; });
+      api('sponsor-enquiry', {name: fields.name, business: fields.business, email: fields.email, phone: fields.phone, message: fields.message, website: ''})
+        .then(showDone).catch(mailFallback).then(function(){ submitBtn.disabled = false; });
     });
   }
 

@@ -10,7 +10,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-define('STG_LINK_DAYS', 7);
+define('STG_LINK_DAYS', 3);
 define('STG_MAX_PHOTOS', 3);
 define('STG_MAX_UPLOAD_BYTES', 6 * 1024 * 1024);
 
@@ -308,6 +308,37 @@ add_action('rest_api_init', function () {
         },
     ));
 
+    // Take a card down: straight away with a valid edit link, otherwise as a request the admin confirms
+    register_rest_route('stingers/v1', '/players/remove', array(
+        'methods'             => 'POST',
+        'permission_callback' => '__return_true',
+        'callback'            => function (WP_REST_Request $req) {
+            $p = $req->get_json_params();
+            if (!is_array($p)) { $p = $req->get_params(); }
+            if (!empty($p['website'])) { return stg_p_reply(array('ok' => true, 'removed' => false)); }
+            if (!stg_p_rate_ok('premove', 5, 3600)) { return stg_p_reply(array('error' => 'Too many tries. Give it an hour.'), 429); }
+            $id   = isset($p['player_id']) ? (int) $p['player_id'] : 0;
+            $post = $id ? get_post($id) : null;
+            if (!$post || $post->post_type !== 'stg_player' || $post->post_status !== 'publish') {
+                return stg_p_reply(array('error' => 'Could not find that card.'), 404);
+            }
+            $note = isset($p['note']) ? stg_p_clean($p['note'], 200) : '';
+            $name = html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8');
+
+            if (!empty($p['token']) && stg_player_token_ok($id, (string) $p['token'])) {
+                wp_trash_post($id);   // recoverable from the bin for 30 days
+                wp_mail(get_option('admin_email'), 'Player card removed — ' . $name,
+                    $name . " removed their own card using their edit link." . ($note !== '' ? "\n\nNote: " . $note : '')
+                    . "\n\nIt is in the bin if it needs restoring: " . admin_url('edit.php?post_status=trash&post_type=stg_player'));
+                return stg_p_reply(array('ok' => true, 'removed' => true));
+            }
+
+            update_post_meta($id, '_stg_remove', array('note' => $note, 'time' => time()));
+            stg_player_notify_admin('Removal request — ' . $name, array('Someone has asked for ' . $name . '\'s card to be removed.' . ($note !== '' ? ' Note: ' . $note : '')));
+            return stg_p_reply(array('ok' => true, 'removed' => false));
+        },
+    ));
+
     // With a valid edit link: load my card
     register_rest_route('stingers/v1', '/players/mine', array(
         'methods'             => 'GET',
@@ -336,9 +367,30 @@ add_action('rest_api_init', function () {
             if (!stg_p_rate_ok('psave', 20, 3600)) { return stg_p_reply(array('error' => 'Easy on the save button. Try again shortly.'), 429); }
             $name = isset($p['name']) ? stg_p_clean($p['name'], 60) : '';
             if ($name === '') { return stg_p_reply(array('error' => 'The card needs a name.'), 400); }
+            $before = stg_player_public($post);
             $photos = stg_player_merge_photos($id, isset($p['keep']) ? $p['keep'] : '', $req->get_file_params());
             stg_player_apply($id, $name, stg_player_input($p), $photos);
-            return stg_p_reply(array('ok' => true, 'player' => stg_player_public(get_post($id))));
+            $after  = stg_player_public(get_post($id));
+
+            $changes = array();
+            $labels  = array_merge(array('name' => 'Name'), stg_player_field_labels());
+            foreach ($labels as $key => $label) {
+                if ((string) $before[$key] !== (string) $after[$key]) {
+                    $changes[] = $label . ":\n  was: " . ($before[$key] === '' ? '(empty)' : $before[$key]) . "\n  now: " . ($after[$key] === '' ? '(empty)' : $after[$key]);
+                }
+            }
+            if (wp_list_pluck($before['photos'], 'id') !== wp_list_pluck($after['photos'], 'id')) {
+                $changes[] = 'Photos: changed (now ' . count($after['photos']) . ')';
+            }
+            if ($changes) {
+                wp_mail(
+                    get_option('admin_email'),
+                    'Player card edited — ' . $after['name'],
+                    $before['name'] . " changed their own card using their edit link. It is already live.\n\n" . implode("\n\n", $changes)
+                    . "\n\nSee it: " . home_url('/players/') . "\nFix or undo it: " . admin_url('post.php?post=' . (int) $id . '&action=edit')
+                );
+            }
+            return stg_p_reply(array('ok' => true, 'player' => $after));
         },
     ));
 });
@@ -351,9 +403,13 @@ function stg_player_waiting() {
     return array($new, $edits);
 }
 
+function stg_player_removals() {
+    return get_posts(array('post_type' => 'stg_player', 'post_status' => 'publish', 'numberposts' => 100, 'meta_key' => '_stg_remove', 'meta_compare' => 'EXISTS'));
+}
+
 add_action('admin_menu', function () {
     list($new, $edits) = stg_player_waiting();
-    $n     = count($new) + count($edits);
+    $n     = count($new) + count($edits) + count(stg_player_removals());
     $label = 'Approvals' . ($n ? ' <span class="awaiting-mod">' . (int) $n . '</span>' : '');
     add_submenu_page('edit.php?post_type=stg_player', 'Player card approvals', $label, 'edit_posts', 'stg-approvals', 'stg_player_approvals_page');
 });
@@ -367,7 +423,7 @@ function stg_player_thumbs($ids) {
     return $html ? $html : '<em>No photos</em>';
 }
 
-function stg_player_decide_form($post_id, $kind) {
+function stg_player_decide_form($post_id, $kind, $approve_extra = '') {
     $out = '';
     foreach (array('approve' => array('Approve', 'button button-primary'), 'reject' => array('Reject', 'button')) as $decision => $ui) {
         $out .= '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline-block;margin-right:8px">'
@@ -376,6 +432,7 @@ function stg_player_decide_form($post_id, $kind) {
               . '<input type="hidden" name="kind" value="' . esc_attr($kind) . '">'
               . '<input type="hidden" name="decision" value="' . esc_attr($decision) . '">'
               . wp_nonce_field('stg_player_decide_' . (int) $post_id, '_wpnonce', true, false)
+              . ($decision === 'approve' ? $approve_extra : '')
               . '<button type="submit" class="' . esc_attr($ui[1]) . '">' . esc_html($ui[0]) . '</button></form>';
     }
     return $out;
@@ -387,7 +444,17 @@ function stg_player_approvals_page() {
     $labels = stg_player_field_labels();
     echo '<div class="wrap"><h1>Player card approvals</h1>';
     if (isset($_GET['done'])) { echo '<div class="notice notice-success is-dismissible"><p>Done.</p></div>'; }
-    if (!$new && !$edits) { echo '<p>Nothing waiting. Everyone is behaving.</p></div>'; return; }
+    $removals = stg_player_removals();
+    if (!$new && !$edits && !$removals) { echo '<p>Nothing waiting. Everyone is behaving.</p></div>'; return; }
+
+    foreach ($removals as $post) {
+        $r = get_post_meta($post->ID, '_stg_remove', true);
+        echo '<div class="card" style="max-width:900px;padding:16px 20px;border-left:4px solid #d63638"><h2>Removal requested: ' . esc_html(get_the_title($post)) . '</h2>';
+        echo '<p>' . stg_player_thumbs(stg_player_photo_ids($post->ID)) . '</p>';
+        if (is_array($r) && !empty($r['note'])) { echo '<p><strong>Note:</strong> ' . esc_html($r['note']) . '</p>'; }
+        echo '<p class="description">Anyone can send this request, so check it is really from them. Approving moves the card to the bin (restorable for 30 days). Rejecting leaves the card up.</p>';
+        echo stg_player_decide_form($post->ID, 'remove') . '</div>';
+    }
 
     foreach ($new as $post) {
         echo '<div class="card" style="max-width:900px;padding:16px 20px"><h2>New card: ' . esc_html(get_the_title($post)) . '</h2>';
@@ -396,7 +463,7 @@ function stg_player_approvals_page() {
             echo '<tr><th style="width:220px">' . esc_html($label) . '</th><td>' . nl2br(esc_html((string) get_post_meta($post->ID, 'stg_' . $key, true))) . '</td></tr>';
         }
         echo '<tr><th>Email (private)</th><td>' . esc_html((string) get_post_meta($post->ID, '_stg_email', true)) . '</td></tr></tbody></table>';
-        echo stg_player_decide_form($post->ID, 'new') . '<p class="description">Approving publishes the card and emails them their edit link.</p></div>';
+        echo stg_player_decide_form($post->ID, 'new') . '<p class="description"><strong>Check the email above before approving.</strong> Approving publishes the card and sends an edit link to that address, and whoever holds that inbox can then change the card. If you do not recognise it, reject, or approve and then change the email on the card.</p></div>';
     }
 
     foreach ($edits as $post) {
@@ -413,8 +480,17 @@ function stg_player_approvals_page() {
             echo '<tr><th>' . esc_html($r[0]) . '</th><td>' . nl2br(esc_html($r[1])) . '</td><td' . ($changed ? ' style="background:#fff8e5;font-weight:600"' : '') . '>' . nl2br(esc_html($r[2])) . '</td></tr>';
         }
         echo '<tr><th>Photos</th><td>' . stg_player_thumbs(stg_player_photo_ids($post->ID)) . '</td><td>' . stg_player_thumbs(isset($pend['photos']) ? $pend['photos'] : array()) . '</td></tr>';
-        if (!empty($pend['email'])) { echo '<tr><th>Sent by (private)</th><td colspan="2">' . esc_html($pend['email']) . '</td></tr>'; }
-        echo '</tbody></table>' . stg_player_decide_form($post->ID, 'edit') . '</div>';
+        $on_file = (string) get_post_meta($post->ID, '_stg_email', true);
+        echo '<tr><th>Email on the card (private)</th><td colspan="2">' . ($on_file !== '' ? esc_html($on_file) : '<em>None. Nobody can request an edit link for this card yet.</em>') . '</td></tr>';
+        $extra = '';
+        if (!empty($pend['email'])) {
+            echo '<tr><th>Email given with this request</th><td colspan="2">' . esc_html($pend['email']) . ' <em>(anyone can type any email here, so treat it as a claim, not proof)</em></td></tr>';
+            if ($on_file === '') {
+                $extra = '<label style="display:block;margin:0 0 8px"><input type="checkbox" name="use_email" value="1"> I know this is really them: put <strong>' . esc_html($pend['email']) . '</strong> on the card so they can edit it themselves</label>';
+            }
+        }
+        echo '</tbody></table>' . stg_player_decide_form($post->ID, 'edit', $extra)
+           . '<p class="description">The edit link only ever goes to the email on the card. Change that email by opening the card under Player Cards.</p></div>';
     }
     echo '</div>';
 }
@@ -435,11 +511,16 @@ add_action('admin_post_stg_player_decide', function () {
                 stg_player_drop_photos(stg_player_photo_ids($post_id));
                 wp_trash_post($post_id);
             }
+        } elseif ($kind === 'remove') {
+            delete_post_meta($post_id, '_stg_remove');
+            if ($decision === 'approve') { wp_trash_post($post_id); }
         } elseif ($kind === 'edit') {
             $pend = get_post_meta($post_id, '_stg_pending', true);
             if (is_array($pend)) {
                 if ($decision === 'approve') {
-                    if (!empty($pend['email']) && !get_post_meta($post_id, '_stg_email', true)) { update_post_meta($post_id, '_stg_email', $pend['email']); }
+                    if (!empty($_POST['use_email']) && !empty($pend['email']) && is_email($pend['email']) && !get_post_meta($post_id, '_stg_email', true)) {
+                        update_post_meta($post_id, '_stg_email', sanitize_email($pend['email']));
+                    }
                     stg_player_apply($post_id, isset($pend['name']) ? $pend['name'] : '', isset($pend['fields']) ? $pend['fields'] : array(), isset($pend['photos']) ? $pend['photos'] : null);
                     stg_player_send_link($post_id, 'The changes to your player card have been approved and are live.');
                 } else {

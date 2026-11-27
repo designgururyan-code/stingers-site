@@ -29,22 +29,115 @@ button{font:inherit;color:inherit}
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,72px)}
 :focus-visible{outline:2px solid var(--cy);outline-offset:3px}
 
-/* nav */
-.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(20px,3vw,40px);background:rgba(10,22,40,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* ============ NAV ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px clamp(20px,3vw,40px);
+  background:linear-gradient(180deg, rgba(10,22,40,.85) 0%, rgba(10,22,40,.4) 70%, transparent 100%);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .3s ease;
+}
+.nav.is-scrolled{background:rgba(10,22,40,.92);border-bottom:1px solid var(--line)}
+
 .nav__brand{display:flex;align-items:center;gap:14px}
-.nav__logo{height:44px;width:auto}
-.nav__wordmark{display:flex;flex-direction:column;gap:7px;line-height:1}
-.nav__name{font-weight:800;font-size:15px;letter-spacing:-.01em;text-transform:uppercase}
+.nav__logo{height:46px;width:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+.nav__wordmark{display:flex;flex-direction:column;gap:8px;line-height:1}
+.nav__name{font-family:var(--sans);font-weight:800;font-size:15px;letter-spacing:-.01em;color:var(--ink);text-transform:uppercase}
 .nav__sub{font-family:var(--mono);font-weight:500;font-size:9px;letter-spacing:.32em;color:var(--or);text-transform:uppercase}
+
 .nav__links{display:flex;align-items:center;gap:2px}
-.nav__links a{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;padding:10px 14px;transition:color .2s ease}
+.nav__links a{
+  font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink);padding:10px 14px;
+  position:relative;transition:color .2s ease;
+}
+.nav__links a::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:6px;
+  height:1px;background:var(--or);
+  transform:scaleX(0);transform-origin:50% 50%;transition:transform .25s ease;
+}
 .nav__links a:hover,.nav__links a[aria-current]{color:var(--or)}
-.nav__cta{background:var(--or);color:#0A1628!important;font-weight:700!important;padding:11px 18px!important;margin-left:8px;border:1px solid var(--or)}
+.nav__links a:hover::after{transform:scaleX(1)}
+
+.nav__connect{display:inline-flex!important;align-items:center;gap:7px;color:var(--cyl)!important}
+.nav__connect svg{width:13px;height:13px;flex-shrink:0}
+.nav__connect:hover{color:var(--cy)!important}
+.nav__connect::after{background:var(--cy)!important}
+
+.nav__cta{
+  background:var(--or);color:#0A1628!important;font-weight:700!important;
+  padding:11px 20px!important;margin-left:8px;
+  font-size:10.5px!important;letter-spacing:.18em!important;
+  border:1px solid var(--or);transition:all .2s ease;
+}
+.nav__cta::after{display:none!important}
 .nav__cta:hover{background:transparent;color:var(--or)!important}
-@media (max-width:760px){.nav__links a:not(.nav__cta):not(.keep){display:none}}
+
+.nav__burger{display:none;background:none;border:none;cursor:pointer;width:40px;height:40px;padding:0;position:relative;color:var(--ink);z-index:60;-webkit-tap-highlight-color:transparent}
+.nav__burger:focus{outline:none}
+.nav__burger:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
+.nav__burger span{position:absolute;left:9px;width:22px;height:1.5px;background:var(--ink);transition:all .35s cubic-bezier(.5,0,.2,1)}
+.nav__burger span:nth-child(1){top:14px}
+.nav__burger span:nth-child(2){top:20px}
+.nav__burger span:nth-child(3){top:26px}
+.nav__burger.is-open span:nth-child(1){top:20px;transform:rotate(45deg);background:var(--or)}
+.nav__burger.is-open span:nth-child(2){opacity:0}
+.nav__burger.is-open span:nth-child(3){top:20px;transform:rotate(-45deg);background:var(--or)}
+
+/* ============ DRAWER ============ */
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);
+  background:var(--bg);z-index:55;
+  transform:translateX(100%);transition:transform .45s cubic-bezier(.5,0,.2,1);
+  border-left:1px solid var(--line);
+  display:flex;flex-direction:column;padding:88px 32px 40px;overflow-y:auto;
+}
+.drawer.is-open{transform:translateX(0)}
+.drawer__inner{display:flex;flex-direction:column;gap:2px}
+.drawer__inner a{
+  font-family:var(--sans);font-weight:700;font-size:26px;letter-spacing:-.02em;
+  color:var(--ink);padding:14px 0;
+  border-bottom:1px solid var(--line);
+  text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+  opacity:0;transform:translateX(20px);
+  transition:opacity .4s ease, transform .4s ease, color .25s ease;
+}
+.drawer.is-open .drawer__inner a{opacity:1;transform:translateX(0)}
+.drawer.is-open .drawer__inner a:nth-child(1){transition-delay:.18s}
+.drawer.is-open .drawer__inner a:nth-child(2){transition-delay:.23s}
+.drawer.is-open .drawer__inner a:nth-child(3){transition-delay:.28s}
+.drawer.is-open .drawer__inner a:nth-child(4){transition-delay:.33s}
+.drawer.is-open .drawer__inner a:nth-child(5){transition-delay:.38s}
+.drawer.is-open .drawer__inner a:nth-child(6){transition-delay:.43s}
+.drawer.is-open .drawer__inner a:nth-child(7){transition-delay:.48s}
+.drawer__inner a:hover{color:var(--or)}
+.drawer__inner a span.num{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.2em;color:var(--mute);transition:color .25s ease}
+.drawer__inner a:hover span.num{color:var(--cyl)}
+.drawer__inner a.cta{margin-top:24px;background:var(--or);color:#0A1628!important;padding:18px 22px;border:none;font-size:18px}
+.drawer__inner a.cta:hover{color:#0A1628!important;background:var(--orl)}
+.drawer__cta-arrow{font-size:24px}
+
+.drawer__overlay{position:fixed;inset:0;z-index:54;background:rgba(10,22,40,.7);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .4s ease}
+.drawer__overlay.is-open{opacity:1;pointer-events:auto}
+.drawer__close{
+  position:absolute;top:24px;right:24px;
+  width:44px;height:44px;border-radius:50%;
+  background:transparent;border:1px solid var(--line-2);
+  color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .25s ease, color .25s ease, background .25s ease, transform .25s ease;
+  z-index:2;
+}
+.drawer__close:hover,.drawer__close:focus-visible{border-color:var(--or);color:var(--or)}
+.drawer__close{outline:none}
+.nav{background:rgba(10,22,40,.92);border-bottom:1px solid var(--line)}
+@media (max-width:1100px){.nav__links{display:none}.nav__burger{display:block}}
 
 /* head */
-.head{padding:clamp(56px,9vw,120px) 0 clamp(28px,4vw,48px)}
+.head{padding:calc(78px + clamp(56px,9vw,120px)) 0 clamp(28px,4vw,48px)}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--or);margin-bottom:22px}
 .eyebrow b{font-weight:600;color:var(--ink);background:var(--org);border:1px solid var(--bo);padding:3px 8px;border-radius:4px;font-size:10px}
 .head h1{font-weight:800;font-size:clamp(44px,8vw,112px);letter-spacing:-.035em;line-height:.94;text-transform:uppercase;max-width:14ch}
@@ -158,19 +251,41 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 
-<nav class="nav">
+<nav class="nav" id="siteNav">
   <a class="nav__brand" href="/" aria-label="Cairns Stingers home">
     <img class="nav__logo" src="https://cairnsstingers.com.au/wp-content/uploads/2026/04/STINGERSLOGO.-2png.webp" alt="">
-    <span class="nav__wordmark"><span class="nav__name">Cairns Stingers</span><span class="nav__sub">AFL Masters</span></span>
+    <span class="nav__wordmark">
+      <span class="nav__name">Cairns Stingers</span>
+      <span class="nav__sub">AFL Masters</span>
+    </span>
   </a>
   <div class="nav__links">
-    <a href="/" class="keep">Home</a>
+    <a href="/">Home</a>
     <a href="/#training">Training</a>
     <a href="/players/" aria-current="page">Players</a>
     <a href="/#sponsors">Sponsors</a>
+    <a href="https://www.facebook.com/groups/216604571744458" class="nav__connect" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"></path></svg>Connect</a>
     <a href="/#register" class="nav__cta">Register</a>
   </div>
+  <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
 </nav>
+
+<div class="drawer__overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer__close" id="drawerClose" aria-label="Close menu" type="button">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg>
+  </button>
+  <div class="drawer__inner">
+    <a href="/"><span>Home</span><span class="num">01</span></a>
+    <a href="/#training"><span>Training</span><span class="num">02</span></a>
+    <a href="/players/"><span>Players</span><span class="num">03</span></a>
+    <a href="/#sponsors"><span>Sponsors</span><span class="num">04</span></a>
+    <a href="https://www.facebook.com/groups/216604571744458" target="_blank" rel="noopener"><span>Connect</span><span class="num">FB</span></a>
+    <a href="/#register" class="cta"><span>Register</span><span class="drawer__cta-arrow">→</span></a>
+  </div>
+</aside>
 
 <div class="banner" id="banner" hidden></div>
 
@@ -178,7 +293,7 @@ button{font:inherit;color:inherit}
   <div class="wrap">
     <span class="eyebrow"><b>The Squad</b>Players</span>
     <h1>Meet the <em>hamstrings.</em></h1>
-    <p>Every card here was written by the player on it, which explains a lot. Names, nicknames, and the gap between the position they think they play and the one they actually do.</p>
+    <p>Every card here was written by the player on it. If not, the admin wrote it for them, which explains a lot. Names, nicknames, and the gap between the position they think they play and the one they actually do.</p>
     <div class="head__actions">
       <button class="btn btn--pri" type="button" id="addBtn"><span>Add your card</span><span aria-hidden="true">→</span></button>
       <button class="btn" type="button" id="linkBtn"><span>Email me my edit link</span></button>
@@ -257,6 +372,18 @@ button{font:inherit;color:inherit}
       <button class="btn btn--pri" type="submit" id="cardSubmit"><span id="cardSubmitText">Send it in</span><span aria-hidden="true">→</span></button>
     </form>
 
+    <div class="linkrow" id="removeRow" hidden>
+      Want off the site? <button type="button" id="removeOpen">Ask for this card to be removed</button>
+      <form id="removeForm" hidden novalidate style="margin-top:12px">
+        <label class="trap" for="r-note">Anything we should know (optional)</label>
+        <div class="linkform" style="margin-top:0">
+          <input id="r-note" name="note" type="text" maxlength="200" placeholder="Reason (optional)">
+          <button class="btn" type="submit" id="removeGo"><span id="removeGoText">Request removal</span></button>
+        </div>
+        <p class="status" id="removeStatus" role="status" aria-live="polite" style="margin-top:10px"></p>
+      </form>
+    </div>
+
     <div id="cardDone" hidden>
       <p class="modal__lead" id="cardDoneText" style="margin-top:18px"></p>
       <button class="btn" type="button" data-close style="margin-top:22px"><span>Close</span></button>
@@ -271,7 +398,7 @@ button{font:inherit;color:inherit}
     <button class="modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <span class="modal__eyebrow">Edit your own card</span>
     <h2 class="modal__title" id="linkTitle">Email me my edit link</h2>
-    <p class="modal__lead">Enter the email on your card and we'll send a link that lets you change it directly. No password, no approval, no waiting.</p>
+    <p class="modal__lead">Enter the email on your card and we'll send a link that lets you change it directly. The link only ever goes to the email already on the card, so nobody else can get it by typing theirs. It works for 3 days.</p>
     <form class="linkform" id="linkForm" novalidate>
       <label class="trap" for="l-email">Your email</label>
       <input id="l-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
@@ -466,6 +593,8 @@ button{font:inherit;color:inherit}
     $('cardLead').textContent = mode === 'new' ? 'Fill in what you like and skip the rest. It goes to the selectors for a quick look before it appears.'
       : direct ? 'You are in. Changes here go live as soon as you save.'
       : 'Send your changes and they will appear once approved. Want to skip the queue next time? Use "Email me my edit link".';
+    $('removeRow').hidden = mode === 'new'; $('removeForm').hidden = true; $('removeStatus').textContent = '';
+    $('removeGoText').textContent = direct ? 'Remove my card now' : 'Request removal';
     $('emailField').hidden = direct;
     $('f-email').required = mode === 'new';
     $('emailHelp').textContent = mode === 'new' ? 'Never shown on the site. Once your card is approved we send you a link so you can edit it yourself.' : 'Optional. Never shown on the site.';
@@ -497,6 +626,37 @@ button{font:inherit;color:inherit}
       status.textContent = err.message;
     }).then(function(){ btn.disabled = false; });
   });
+
+  /* ---------- ask for a card to be removed ---------- */
+  $('removeOpen').addEventListener('click', function(){ $('removeForm').hidden = false; $('r-note').focus(); });
+  $('removeForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!target) return;
+    const status = $('removeStatus'), btn = $('removeGo');
+    status.textContent = 'Sending…'; btn.disabled = true;
+    const body = {player_id: target.id, note: $('r-note').value, website: ''};
+    if (mode === 'direct') body.token = token;
+    post('players/remove', body).then(function(j){
+      form.hidden = true; $('removeRow').hidden = true; $('cardDone').hidden = false;
+      $('cardDoneText').textContent = j.removed ? 'Done. Your card has been taken down.' : 'Request sent. The card comes down once the admin confirms it.';
+      if (j.removed) load();
+    }).catch(function(err){ status.textContent = API ? err.message : 'Preview only: nothing was sent.'; }).then(function(){ btn.disabled = false; });
+  });
+
+  /* ---------- phone menu (same as the home page) ---------- */
+  (function(){
+    const burger = $('navBurger'), drawer = $('drawer'), overlay = $('drawerOverlay');
+    function set(openIt){
+      burger.classList.toggle('is-open', openIt); drawer.classList.toggle('is-open', openIt); overlay.classList.toggle('is-open', openIt);
+      burger.setAttribute('aria-expanded', openIt ? 'true' : 'false'); drawer.setAttribute('aria-hidden', openIt ? 'false' : 'true');
+      document.body.style.overflow = openIt ? 'hidden' : '';
+    }
+    burger.addEventListener('click', function(){ set(!drawer.classList.contains('is-open')); });
+    overlay.addEventListener('click', function(){ set(false); });
+    $('drawerClose').addEventListener('click', function(){ set(false); });
+    drawer.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ set(false); }); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && drawer.classList.contains('is-open')) set(false); });
+  })();
 
   /* ---------- edit link ---------- */
   $('linkBtn').addEventListener('click', function(){ $('linkStatus').textContent = ''; open($('linkModal')); });

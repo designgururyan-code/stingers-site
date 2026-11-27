@@ -175,6 +175,45 @@ add_action('rest_api_init', function () {
         },
     ));
 
+    // Sponsor enquiry from the "Become a sponsor" form
+    register_rest_route('stingers/v1', '/sponsor-enquiry', array(
+        'methods'             => 'POST',
+        'permission_callback' => '__return_true',
+        'callback'            => function (WP_REST_Request $req) {
+            $p = $req->get_json_params();
+            if (!is_array($p)) { $p = $req->get_params(); }
+            if (!empty($p['website'])) { return stg_reply(array('ok' => true)); }   // bot trap
+            if (!stg_rate_ok('sponsor', 4, 3600)) { return stg_reply(array('error' => 'Too many tries. Give it an hour.'), 429); }
+
+            $name     = isset($p['name']) ? stg_clean($p['name'], 80) : '';
+            $business = isset($p['business']) ? stg_clean($p['business'], 120) : '';
+            $email    = isset($p['email']) ? sanitize_email((string) $p['email']) : '';
+            $phone    = isset($p['phone']) ? stg_clean($p['phone'], 40) : '';
+            $message  = isset($p['message']) ? trim(sanitize_textarea_field((string) $p['message'])) : '';
+            $message  = function_exists('mb_substr') ? mb_substr($message, 0, 2000) : substr($message, 0, 2000);
+            if ($name === '' || $business === '' || !$email || !is_email($email)) {
+                return stg_reply(array('error' => 'Need a name, a business and a valid email.'), 400);
+            }
+
+            // Same place and field names the old theme used, so they show under Enquiries in wp-admin
+            $type    = post_type_exists('stingers_enquiry') ? 'stingers_enquiry' : 'stg_interest';
+            $post_id = wp_insert_post(array('post_type' => $type, 'post_status' => 'publish', 'post_title' => $business . ' — ' . $name));
+            if (!$post_id || is_wp_error($post_id)) { return stg_reply(array('error' => 'Could not save that.'), 500); }
+            foreach (array('name' => $name, 'business' => $business, 'email' => $email, 'phone' => $phone, 'tier' => '', 'message' => $message) as $k => $v) {
+                update_post_meta($post_id, '_enquiry_' . $k, $v);
+            }
+            update_post_meta($post_id, '_enquiry_date', current_time('mysql'));
+
+            wp_mail(
+                get_option('admin_email'),
+                'New Sponsorship Enquiry — ' . $business,
+                "New sponsorship enquiry from the website:\n\nName: {$name}\nBusiness: {$business}\nEmail: {$email}\nPhone: {$phone}\n\n{$message}\n\nView in admin: " . admin_url('edit.php?post_type=' . $type),
+                array('Reply-To: ' . $email)
+            );
+            return stg_reply(array('ok' => true));
+        },
+    ));
+
     // Stinger of the Week (newest published entry)
     register_rest_route('stingers/v1', '/stinger-of-the-week', array(
         'methods'             => 'GET',
@@ -194,3 +233,19 @@ add_action('rest_api_init', function () {
         },
     ));
 });
+
+/* ---------- temporary: send the old WordPress pages to the one-page site ----------
+ * The static index.html at the site root is the home page; players live at /players/.
+ * Everything else the old theme used to show (/games/, /gallery/, /club-song/, /sponsors/, /player/..., etc.)
+ * goes to the home page with a temporary (302) redirect. wp-admin, login and /wp-json are not affected.
+ * To see an old page while logged in as an admin, add ?old=1 to its address.
+ * To switch this off, delete this block. */
+add_action('template_redirect', function () {
+    if (is_admin() || is_feed() || is_robots() || is_trackback() || is_preview() || is_customize_preview()) { return; }
+    $path = isset($_SERVER['REQUEST_URI']) ? (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '/';
+    if ($path === '' || $path === '/' || $path === '/index.php') { return; }   // never redirect the root to itself
+    if (isset($_GET['old']) && current_user_can('edit_posts')) { return; }
+    nocache_headers();
+    wp_safe_redirect(home_url('/'), 302);
+    exit;
+}, 0);

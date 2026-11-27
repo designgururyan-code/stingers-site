@@ -229,3 +229,19 @@ Ryan's direction: the one-pager stays the front door; fixtures/honour roll are n
 - **Tested live 2026-11-27** with a throwaway card (since deleted): submit with photos, hidden while pending, HTML stripped, edit-link load and save, keep/replace photos, fake image rejected, suggested edit queued and applied, approvals screen renders. **Not tested**: clicking Approve/Reject in wp-admin as a logged-in user, and whether emails from the server actually arrive.
 - **Imported** the six real players from the old `stingers_player` data (Adam Ewart, Bryce Notman, David Boyles, Greg Lees, Ricky Nelson, Ryan Jackson): nickname, clubs, awards, bio, email; old "position" went into "Thinks they play", "Actually plays" left blank for them. Old photos are reused, not copied. Skipped the theme's demo entries (Tom Burke, Michael Barnes, and the "… Name" placeholders).
 - `publish.sh` now installs every `wp/*.php` and also verifies the players page.
+
+## Old WordPress pages redirect to the home page (2026-11-27) — LIVE, not committed
+
+- `wp/stingers-onepage.php` ends with a `template_redirect` block that sends every old front-end WordPress URL (`/games/`, `/gallery/`, `/club-song/`, `/sponsors/`, `/home/`, `/player/…`, anything unknown) to `/` with a **temporary 302**. Not affected: the static home page, `/players/`, `/sting/`, wp-admin, wp-login, `/wp-json`. Logged-in admins can still view an old page by adding `?old=1`. Delete that block to switch it off.
+- Because `/sponsors/` now redirects, the sponsor form no longer posts there. It uses the new `sponsor-enquiry` REST route in the same file, which saves to the old theme's Enquiries list (`stingers_enquiry`, same `_enquiry_*` meta) and emails the admin. Only the validation and bot-trap paths were tested live; a real enquiry was not sent.
+- `curl` to `/wp-admin/` returns 403 with or without the add-ons (SiteGround blocks non-browser clients); a browser user agent gets the normal login redirect.
+
+## Player card security, removal and nav (2026-11-27) — LIVE, not committed
+
+- **Who can edit a card**: the edit link is only ever emailed to the address already stored on the card (`_stg_email`), never to an address typed into the form, so entering someone else's email sends the link to *them* and entering your own does nothing. Links last **3 days** (`STG_LINK_DAYS`) and a new request replaces the old link.
+- **Emails are only attached by the admin**: a suggested edit can carry an email, but it is shown on the Approvals screen as a claim and is only saved to the card if the admin ticks "I know this is really them". New cards do store the submitted email, so the Approvals screen tells the admin to check it before approving.
+- **Every direct (edit-link) save emails the admin** a was/now list of what changed, with a link to fix it.
+- **Removal**: `players/remove` POST. With a valid token the card goes to the bin immediately (admin is emailed); without one it sets `_stg_remove` and shows as "Removal requested" on the Approvals screen (approve = bin, reject = keep). UI is a "Want off the site?" row in the card form.
+- **Players page nav** now uses the home page's nav and drawer CSS (copied verbatim from `v11-work.html` at build of that change) and the same items: Home, Training, Players, Sponsors, Connect (Facebook), Register. If the home nav changes, update `working/players/index.html` to match.
+- **Subhead** on the players page: "Every card here was written by the player on it. If not, the admin wrote it for them, which explains a lot."
+- Tested live with a throwaway card (deleted): stranger's email not attached, removal request leaves the card up and appears in Approvals, wrong token cannot remove, valid token removes at once.
