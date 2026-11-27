@@ -141,8 +141,8 @@ button{font:inherit;color:inherit}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--or);margin-bottom:22px}
 .eyebrow b{font-weight:600;color:var(--ink);background:var(--org);border:1px solid var(--bo);padding:3px 8px;border-radius:4px;font-size:10px}
 .head h1{font-weight:800;font-size:clamp(44px,8vw,112px);letter-spacing:-.035em;line-height:.94;text-transform:uppercase;max-width:14ch}
-.head h1 em{font-style:normal;background:linear-gradient(108deg,var(--ord),var(--or) 50%,var(--ord));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.head p{font-size:clamp(16px,1.5vw,19px);line-height:1.6;color:var(--dim);max-width:56ch;margin-top:22px}
+.head h1 em{display:block;font-style:normal;background:linear-gradient(108deg,var(--ord),var(--or) 50%,var(--ord));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.head p{font-size:clamp(16px,1.5vw,19px);line-height:1.6;color:var(--dim);max-width:56ch;margin-top:22px;text-wrap:balance}
 .head__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;padding:15px 20px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border-radius:2px;cursor:pointer;transition:all .2s ease;border:1px solid var(--line-2);background:transparent}
 .btn:hover{border-color:var(--cy);color:var(--cy)}
@@ -154,8 +154,8 @@ button{font:inherit;color:inherit}
 .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--c3);padding:16px 0}
 .ticker__track{display:flex;width:max-content;animation:run 40s linear infinite}
 .ticker:hover .ticker__track{animation-play-state:paused}
-.ticker__track span{flex-shrink:0;font-weight:800;font-size:clamp(16px,1.7vw,22px);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;padding:0 24px;position:relative;color:var(--ink)}
-.ticker__track span:nth-child(even){color:transparent;-webkit-text-stroke:1px var(--or)}
+.ticker__track span{flex-shrink:0;font-weight:800;font-size:clamp(16px,1.7vw,22px);letter-spacing:-.01em;white-space:nowrap;padding:0 24px;position:relative;color:var(--ink)}
+.ticker__track span:nth-child(even){color:var(--or)}
 .ticker__track span::after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;border-radius:50%;background:var(--or);transform:translateY(-50%)}
 @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ticker__track{animation:none}}
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit}
 .squad__meta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.6vw,36px)}
 @media (max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.grid{grid-template-columns:1fr}}
+@media (max-width:640px){.grid{gap:12px}}
 .empty{border:1px dashed var(--line-2);border-radius:4px;padding:48px 24px;text-align:center;color:var(--dim);font-size:16px;line-height:1.6;grid-column:1/-1}
 
 /* card */
@@ -191,8 +191,25 @@ button{font:inherit;color:inherit}
 .pc__dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:all .25s ease}
 .pc__dots span.is-on{background:var(--or);width:18px;border-radius:3px}
 .pc__age{position:absolute;top:12px;left:12px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:var(--or);color:#0A1628;padding:5px 9px;border-radius:2px}
+.pc__num{position:absolute;top:10px;right:12px;font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 14px rgba(4,10,20,.85),0 0 2px rgba(4,10,20,.9)}
+.pc__num::before{content:"#";font-size:.5em;font-weight:700;color:var(--or);margin-right:2px;vertical-align:.55em}
 .pc__body{display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1}
-.pc__name{font-weight:800;font-size:clamp(24px,2.3vw,30px);letter-spacing:-.025em;line-height:1.05;overflow-wrap:anywhere}
+.pc__scroll{display:flex;flex-direction:column;gap:14px;height:176px;overflow-y:auto;padding-right:10px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:#3d6ea8 transparent}
+.pc__scroll::-webkit-scrollbar{width:5px}
+.pc__scroll::-webkit-scrollbar-track{background:transparent}
+.pc__scroll::-webkit-scrollbar-thumb{background:#3d6ea8;border-radius:3px}
+.pc__scroll:hover::-webkit-scrollbar-thumb{background:#5b94d6}
+.pc__scroll:focus-visible{outline:1px solid var(--line-2);outline-offset:4px}
+.pc__scroll > *{flex-shrink:0}
+.pc__name{height:36px;display:flex;align-items:center}
+.pc__name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pc__name--long{font-size:clamp(17px,1.55vw,21px) !important;letter-spacing:-.015em !important}
+.pc__blank{font-size:13.5px;line-height:1.5;color:var(--mute);font-style:italic}
+.pc__nick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc__name{font-weight:800;font-size:clamp(24px,2.3vw,30px);letter-spacing:-.025em;line-height:1.15;padding-bottom:2px}
+.pc{scroll-margin-top:110px}
+.pc--target{box-shadow:0 0 0 2px var(--or), 0 0 44px -6px rgba(244,121,32,.55);transition:box-shadow .5s}
+.pc__edit--admin{color:var(--cy,#00B4E6)}
 .pc__nick{font-size:15px;font-weight:600;color:var(--or);margin-top:-6px;overflow-wrap:anywhere}
 .pc__pos{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .pc__pos div{background:var(--c3);padding:11px 12px;min-width:0}
@@ -205,6 +222,40 @@ button{font:inherit;color:inherit}
 .pc__more{align-self:flex-start;background:none;border:0;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--or);padding:4px 0;margin-top:-8px}
 .pc__edit{margin-top:auto;align-self:flex-start;background:none;border:0;border-top:1px solid var(--line);width:100%;text-align:left;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:14px 0 0;transition:color .2s ease}
 .pc__edit:hover{color:var(--or)}
+
+/* phones: two small cards a row; tap one to open the whole card */
+.pc__tap{display:none}
+.hint-phone{display:none}
+@media (max-width:640px){.hint-desk{display:none}.hint-phone{display:inline}}
+@media (max-width:640px){
+  .grid .pc{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .grid .pc:active{border-color:var(--or)}
+  .grid .pc__body{padding:12px 12px 13px;gap:5px}
+  .grid .pc__scroll,.grid .pc__edit{display:none}
+  .grid .pc__name{font-size:18px;height:24px;padding-bottom:0}
+  .grid .pc__name--long{font-size:14px !important}
+  .grid .pc__nick{font-size:12px;margin-top:0}
+  .grid .pc__tap{display:block;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-top:6px;padding-top:9px;border-top:1px solid var(--line)}
+  .grid .pc__age{top:8px;left:8px;font-size:9px;padding:4px 6px}
+  .grid .pc__dots{bottom:8px}
+  .grid .pc__num{top:7px;right:8px;font-size:22px}
+  .grid .ph{padding:12px;gap:8px}
+  .grid .ph b{font-size:9px;letter-spacing:.14em}
+  .grid .ph i{font-size:11px;line-height:1.35}
+}
+/* the whole card, opened from a small one */
+.modal__panel.view__panel{width:min(400px,calc(100% - 36px));padding:0;overflow:hidden;display:flex;flex-direction:column}
+.view__scroll .pc__num{top:auto;bottom:14px;right:14px}
+.modal__panel.view__panel .modal__close{z-index:3;background:rgba(10,22,40,.78)}
+.view__scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#5b94d6 transparent}
+.view__scroll::-webkit-scrollbar{width:6px}
+.view__scroll::-webkit-scrollbar-track{background:transparent}
+.view__scroll::-webkit-scrollbar-thumb{background:#5b94d6;border-radius:3px}
+.view__scroll .pc{border:0;border-radius:0;opacity:1;transform:none;transition:none}
+.view__scroll .pc__scroll{height:auto;overflow:visible;padding-right:0;margin-right:0}
+.view__scroll .pc__name span{white-space:normal}
+.view__scroll .pc__name{height:auto;min-height:36px}
+.view__scroll .pc__nick{white-space:normal}
 
 /* footer */
 .foot{border-top:1px solid var(--line);padding:26px 0 30px}
@@ -292,7 +343,7 @@ button{font:inherit;color:inherit}
 <header class="head">
   <div class="wrap">
     <span class="eyebrow"><b>The Squad</b>Players</span>
-    <h1>Meet the <em>hamstrings.</em></h1>
+    <h1>Meet the <em>Stingers.</em></h1>
     <p>Every card here was written by the player on it. If not, the admin wrote it for them, which explains a lot. Names, nicknames, and the gap between the position they think they play and the one they actually do.</p>
     <div class="head__actions">
       <button class="btn btn--pri" type="button" id="addBtn"><span>Add your card</span><span aria-hidden="true">→</span></button>
@@ -305,7 +356,7 @@ button{font:inherit;color:inherit}
 
 <main class="squad">
   <div class="wrap">
-    <div class="squad__meta"><span id="count">Loading the squad…</span><span>Swipe the photos</span></div>
+    <div class="squad__meta"><span id="count">Loading the squad…</span><span class="hint-desk">Swipe the photos</span><span class="hint-phone">Tap a card</span></div>
     <div class="grid" id="grid" aria-live="polite"></div>
   </div>
 </main>
@@ -338,6 +389,14 @@ button{font:inherit;color:inherit}
         </select>
       </div>
       <div class="field">
+        <label for="f-number">Jumper number</label>
+        <input id="f-number" name="number" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="26">
+      </div>
+      <div class="field">
+        <label for="f-since">First season at the Stingers</label>
+        <input id="f-since" name="since" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Year, e.g. 2021">
+      </div>
+      <div class="field field--full">
         <label for="f-clubs">Previous clubs</label>
         <input id="f-clubs" name="clubs" type="text" maxlength="160" placeholder="Including the under 12s">
       </div>
@@ -391,6 +450,15 @@ button{font:inherit;color:inherit}
   </div>
 </div>
 
+<!-- whole card (phones) -->
+<div class="modal" id="viewModal" aria-hidden="true">
+  <div class="modal__overlay" data-close></div>
+  <div class="modal__panel view__panel" role="dialog" aria-modal="true" aria-label="Player card">
+    <button class="modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
+    <div class="view__scroll" id="viewBody" tabindex="0"></div>
+  </div>
+</div>
+
 <!-- edit link request -->
 <div class="modal" id="linkModal" aria-hidden="true">
   <div class="modal__overlay" data-close></div>
@@ -423,17 +491,33 @@ button{font:inherit;color:inherit}
     if (!API) return Promise.reject(new Error('no back end here'));
     return fetch(API + path + (path.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now(), {credentials: 'omit', cache: 'no-store'}).then(parse);
   }
-  function post(path, body){
+  let adminNonce = '';   // set when a logged-in WordPress editor is viewing: they can edit any card directly
+  function post(path, body, asAdmin){
     if (!API) return Promise.reject(new Error('no back end here'));
     const isForm = body instanceof FormData;
-    return fetch(API + path, {method: 'POST', credentials: 'omit', body: isForm ? body : JSON.stringify(body), headers: isForm ? undefined : {'Content-Type': 'application/json'}}).then(parse);
+    const headers = isForm ? {} : {'Content-Type': 'application/json'};
+    if (asAdmin && adminNonce) headers['X-WP-Nonce'] = adminNonce;
+    return fetch(API + path, {method: 'POST', credentials: asAdmin && adminNonce ? 'same-origin' : 'omit', body: isForm ? body : JSON.stringify(body), headers: headers}).then(parse);
   }
   function parse(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error((j && j.error) || 'Something went wrong. Try again.'); return j; }); }
   function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
   /* ---------- cards ---------- */
-  function buildCard(p, i){
+  const phone = window.matchMedia('(max-width:640px)');
+  // On phones the grid shows small cards (photo and name); tapping one opens the whole card in a pop-up.
+  function openView(p, i){
+    const body = $('viewBody'); body.innerHTML = '';
+    body.appendChild(buildCard(p, i, true)); body.scrollTop = 0;
+    open($('viewModal'));
+  }
+  function buildCard(p, i, full){
     const card = el('article', 'pc');
+    if (p.id && !full) card.id = 'p-' + p.id;
+    if (!full){
+      card.addEventListener('click', function(e){ if (phone.matches && !e.target.closest('button')) openView(p, i); });
+      card.addEventListener('keydown', function(e){ if (phone.matches && e.target === card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openView(p, i); } });
+      card.tabIndex = phone.matches ? 0 : -1;
+    }
     const photos = el('div', 'pc__photos');
     const rail = el('div', 'pc__rail');
     if (p.photos && p.photos.length){
@@ -445,6 +529,7 @@ button{font:inherit;color:inherit}
     }
     photos.appendChild(rail);
     if (p.age) photos.appendChild(el('span', 'pc__age', p.age));
+    if (p.number){ const num = el('span', 'pc__num', p.number); num.setAttribute('aria-label', 'Jumper number ' + p.number); photos.appendChild(num); }
     const n = rail.children.length;
     if (n > 1){
       const dots = el('div', 'pc__dots');
@@ -462,30 +547,40 @@ button{font:inherit;color:inherit}
     card.appendChild(photos);
 
     const body = el('div', 'pc__body');
-    body.appendChild(el('h2', 'pc__name', p.name));
-    if (p.nick) body.appendChild(el('p', 'pc__nick', '“' + p.nick + '”'));
+    // Big line: the nickname (or first name until they add one). Full name sits small and orange underneath.
+    const nick = (p.nick || '').trim();
+    const big = nick ? '“' + nick + '”' : (p.name.trim().split(/\s+/)[0] || p.name);
+    const h = el('h2', 'pc__name' + (big.length > 15 ? ' pc__name--long' : '')); h.appendChild(el('span', '', big)); h.title = big;
+    h.setAttribute('aria-label', p.name + (nick ? ', known as ' + nick : ''));
+    body.appendChild(h);
+    body.appendChild(el('p', 'pc__nick', p.name));
+    if (!full) body.appendChild(el('span', 'pc__tap', 'View card →'));
+    // Details scroll inside a fixed-height area so every card is the same height
+    const scroll = el('div', 'pc__scroll');
     if (p.pos_think || p.pos_actual){
       const dl = el('dl', 'pc__pos');
       [['Thinks they play', p.pos_think], ['Actually plays', p.pos_actual]].forEach(function(row){
         const d = el('div'); d.appendChild(el('dt', '', row[0])); d.appendChild(el('dd', '', row[1] || '—')); dl.appendChild(d);
       });
-      body.appendChild(dl);
+      scroll.appendChild(dl);
     }
-    [['Previous clubs', p.clubs], ['Awards', p.awards]].forEach(function(row){
+    const yrs = p.since ? new Date().getFullYear() - parseInt(p.since, 10) + 1 : 0;
+    const since = p.since ? 'Since ' + p.since + (yrs > 1 ? ' · season ' + yrs : yrs === 1 ? ' · first season' : '') : '';
+    [['At the Stingers', since], ['Previous clubs', p.clubs], ['Awards', p.awards]].forEach(function(row){
       if (!row[1]) return;
-      const dl = el('dl', 'pc__row'); dl.appendChild(el('dt', '', row[0])); dl.appendChild(el('dd', '', row[1])); body.appendChild(dl);
+      const dl = el('dl', 'pc__row'); dl.appendChild(el('dt', '', row[0])); dl.appendChild(el('dd', '', row[1])); scroll.appendChild(dl);
     });
-    if (p.bio){
-      const bio = el('p', 'pc__bio', p.bio); body.appendChild(bio);
-      if (p.bio.length > 190){
-        bio.classList.add('is-clamped');
-        const more = el('button', 'pc__more', 'Read more'); more.type = 'button';
-        more.addEventListener('click', function(){ const c = bio.classList.toggle('is-clamped'); more.textContent = c ? 'Read more' : 'Show less'; });
-        body.appendChild(more);
-      }
+    if (p.bio) scroll.appendChild(el('p', 'pc__bio', p.bio));
+    if (!scroll.children.length) scroll.appendChild(el('p', 'pc__blank', 'Nothing on the card yet. Probably still warming up.'));
+    else scroll.tabIndex = 0;
+    body.appendChild(scroll);
+    if (adminNonce){
+      const adm = el('button', 'pc__edit pc__edit--admin', 'Admin: edit this card →'); adm.type = 'button';
+      adm.addEventListener('click', function(){ if (full) close($('viewModal')); openCard('admin', p); });
+      body.appendChild(adm);
     }
     const edit = el('button', 'pc__edit', 'This is me. Update my card →'); edit.type = 'button';
-    edit.addEventListener('click', function(){ openCard('suggest', p); });
+    edit.addEventListener('click', function(){ if (full) close($('viewModal')); openCard('suggest', p); });
     body.appendChild(edit);
     card.appendChild(body);
     return card;
@@ -500,26 +595,45 @@ button{font:inherit;color:inherit}
       players.forEach(function(p, i){ grid.appendChild(buildCard(p, i)); });
       $('count').textContent = players.length + (players.length === 1 ? ' card' : ' cards') + ' and counting';
     }
+    // Nickname bar: one entry per card, written exactly as the card shows it. Rebuilt every time the cards are.
     const nicks = [];
-    players.forEach(function(p){ (p.nick || '').split(/[,\/]|\s+aka\s+/i).forEach(function(n){ n = n.trim(); if (n) nicks.push(n); }); });
-    if (nicks.length >= 3){
-      const track = $('tickerTrack'); track.innerHTML = '';
+    players.forEach(function(p){ const n = (p.nick || '').trim(); if (n) nicks.push('“' + n + '”'); });
+    const track = $('tickerTrack'); track.innerHTML = '';
+    if (nicks.length){
       let list = nicks.slice(); while (list.length < 12) list = list.concat(nicks);
       list.concat(list).forEach(function(n){ track.appendChild(el('span', '', n)); });
-      $('ticker').hidden = false;
+      track.style.animationDuration = Math.max(30, list.length * 4) + 's';
     }
+    $('ticker').hidden = !nicks.length;
     const cards = grid.querySelectorAll('.pc');
     if ('IntersectionObserver' in window){
       const io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, {threshold: 0.08});
       cards.forEach(function(c, i){ c.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(c); });
     } else cards.forEach(function(c){ c.classList.add('is-in'); });
+    // Arrived from the home page's featured player (players/#p-123): go to that card and light it up
+    const want = /^#p-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+    if (want && !render.jumped){
+      render.jumped = true;
+      want.classList.add('is-in', 'pc--target');
+      setTimeout(function(){ want.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 350);
+      setTimeout(function(){ want.classList.remove('pc--target'); }, 5000);
+      if (phone.matches){ const idx = players.findIndex(function(q){ return 'p-' + q.id === want.id; }); if (idx > -1) setTimeout(function(){ openView(players[idx], idx); }, 1100); }
+    }
   }
 
+  // Logged into WordPress as an editor/admin? Then show an edit button on every card.
+  function checkAdmin(){
+    if (!API) return;
+    fetch('/wp-admin/admin-ajax.php?action=stg_admin_pass&t=' + Date.now(), {credentials: 'same-origin', cache: 'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (j && j.admin && j.nonce){ adminNonce = j.nonce; $('banner').textContent = 'Admin mode: you can edit any card. Changes go live straight away.'; $('banner').hidden = false; render(); } })
+      .catch(function(){});
+  }
   function load(){
     return get('players').then(function(j){ players = j.players || []; render(); }).catch(function(){
       if (API){ $('count').textContent = 'Could not load the squad. Refresh to try again.'; return; }
       players = [   // local preview only
-        {id: 1, name: 'Sample Player', nick: 'Hammy, The Fridge', age: '40s', clubs: 'Example FC, the under 12s', awards: 'Best excuse 2025', pos_think: 'Full forward', pos_actual: 'Interchange, near the oranges', bio: 'Preview card only. Real cards load on the live site.', photos: [{id: 1, url: '../life-train-1.jpg'}, {id: 2, url: '../life-mateship-1.jpg'}, {id: 3, url: '../life-contest-2.jpg'}]},
+        {id: 1, name: 'Sample Player', nick: 'Hammy, The Fridge', age: '40s', number: '26', since: '2021', clubs: 'Example FC, the under 12s', awards: 'Best excuse 2025', pos_think: 'Full forward', pos_actual: 'Interchange, near the oranges', bio: 'Preview card only. Real cards load on the live site.', photos: [{id: 1, url: '../life-train-1.jpg'}, {id: 2, url: '../life-mateship-1.jpg'}, {id: 3, url: '../life-contest-2.jpg'}]},
         {id: 2, name: 'Another Sample', nick: 'Two Speeds', age: 'Pension-Level', clubs: '', awards: '', pos_think: 'Midfield', pos_actual: 'Wherever is closest', bio: 'This one has no photo, so you can see the placeholder. It also has a longer bio to show how the read more button behaves when somebody gets carried away describing a career that mostly happened in the nineteen nineties and has improved with every retelling since.', photos: []},
         {id: 3, name: 'Third Sample', nick: 'Clicky', age: '50s', clubs: 'Nowhere serious', awards: 'Participation', pos_think: 'Ruck', pos_actual: 'Water carrier', bio: '', photos: [{id: 4, url: '../life-train-2.jpg'}]}
       ];
@@ -565,10 +679,10 @@ button{font:inherit;color:inherit}
     return new Promise(function(resolve, reject){
       const img = new Image(); const url = URL.createObjectURL(file);
       img.onload = function(){
-        const max = 1500, scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const max = 2000, scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
         const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        c.toBlob(function(b){ b ? resolve(b) : reject(new Error('encode')); }, 'image/jpeg', 0.86);
+        const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function(b){ b ? resolve(b) : reject(new Error('encode')); }, 'image/jpeg', 0.93);
       };
       img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('decode')); };
       img.src = url;
@@ -583,22 +697,23 @@ button{font:inherit;color:inherit}
     form.reset(); form.hidden = false; $('cardDone').hidden = true; $('cardStatus').textContent = '';
     slotState = [null, null, null];
     if (p){
-      ['name', 'nick', 'age', 'clubs', 'awards', 'pos_think', 'pos_actual', 'bio'].forEach(function(k){ if (form.elements[k]) form.elements[k].value = p[k] || ''; });
+      ['name', 'nick', 'age', 'number', 'since', 'clubs', 'awards', 'pos_think', 'pos_actual', 'bio'].forEach(function(k){ if (form.elements[k]) form.elements[k].value = p[k] || ''; });
       (p.photos || []).slice(0, 3).forEach(function(ph, i){ slotState[i] = {id: ph.id, url: ph.url}; });
     }
     drawSlots();
-    const direct = mode === 'direct';
-    $('cardEyebrow').textContent = direct ? 'Your card' : 'Player card';
-    $('cardTitle').textContent = mode === 'new' ? 'Add your card' : (direct ? 'Edit your card' : 'Update ' + p.name + '\'s card');
+    const admin = mode === 'admin', direct = mode === 'direct' || admin;
+    $('cardEyebrow').textContent = admin ? 'Admin edit' : direct ? 'Your card' : 'Player card';
+    $('cardTitle').textContent = mode === 'new' ? 'Add your card' : (admin ? 'Edit ' + p.name + '\'s card' : direct ? 'Edit your card' : 'Update ' + p.name + '\'s card');
     $('cardLead').textContent = mode === 'new' ? 'Fill in what you like and skip the rest. It goes to the selectors for a quick look before it appears.'
+      : admin ? 'You are logged in as admin. Changes go live as soon as you save.'
       : direct ? 'You are in. Changes here go live as soon as you save.'
       : 'Send your changes and they will appear once approved. Want to skip the queue next time? Use "Email me my edit link".';
     $('removeRow').hidden = mode === 'new'; $('removeForm').hidden = true; $('removeStatus').textContent = '';
-    $('removeGoText').textContent = direct ? 'Remove my card now' : 'Request removal';
+    $('removeGoText').textContent = admin ? 'Remove this card now' : direct ? 'Remove my card now' : 'Request removal';
     $('emailField').hidden = direct;
     $('f-email').required = mode === 'new';
     $('emailHelp').textContent = mode === 'new' ? 'Never shown on the site. Once your card is approved we send you a link so you can edit it yourself.' : 'Optional. Never shown on the site.';
-    $('cardSubmitText').textContent = direct ? 'Save my card' : 'Send it in';
+    $('cardSubmitText').textContent = admin ? 'Save card' : direct ? 'Save my card' : 'Send it in';
     open($('cardModal'));
   }
   $('addBtn').addEventListener('click', function(){ openCard('new', null); });
@@ -610,16 +725,17 @@ button{font:inherit;color:inherit}
     if (!name){ status.textContent = 'The card needs a name.'; form.elements.name.focus(); return; }
     if (mode === 'new' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ status.textContent = 'Pop in a valid email so we can send your edit link.'; form.elements.email.focus(); return; }
     const fd = new FormData();
-    ['name', 'nick', 'age', 'clubs', 'awards', 'pos_think', 'pos_actual', 'bio', 'website'].forEach(function(k){ fd.append(k, form.elements[k].value); });
-    if (mode !== 'direct') fd.append('email', email);
+    ['name', 'nick', 'age', 'number', 'since', 'clubs', 'awards', 'pos_think', 'pos_actual', 'bio', 'website'].forEach(function(k){ fd.append(k, form.elements[k].value); });
+    const direct = mode === 'direct' || mode === 'admin';
+    if (!direct) fd.append('email', email);
     if (target) fd.append('player_id', target.id);
     if (mode === 'direct') fd.append('token', token);
     fd.append('keep', slotState.filter(function(s){ return s && s.id; }).map(function(s){ return s.id; }).join(','));
     slotState.filter(function(s){ return s && s.blob; }).forEach(function(s, i){ fd.append('photo' + i, s.blob, 'photo' + i + '.jpg'); });
     status.textContent = 'Sending…'; btn.disabled = true;
     function done(text){ form.hidden = true; $('cardDoneText').textContent = text; $('cardDone').hidden = false; status.textContent = ''; }
-    post(mode === 'direct' ? 'players/save' : 'players/submit', fd).then(function(j){
-      if (mode === 'direct'){ done('Saved. Your card is updated.'); load(); }
+    post(direct ? 'players/save' : 'players/submit', fd, mode === 'admin').then(function(j){
+      if (direct){ done(mode === 'admin' ? 'Saved. The card is updated.' : 'Saved. Your card is updated.'); load(); }
       else done(mode === 'new' ? 'Sent. Once it is approved your card goes up and we email you a link to edit it yourself.' : 'Sent. The changes will show once approved.');
     }).catch(function(err){
       if (!API){ console.info('[player card] preview mode — nothing sent'); done('Preview only: nothing was sent. On the live site this goes to the approval queue.'); return; }
@@ -636,9 +752,9 @@ button{font:inherit;color:inherit}
     status.textContent = 'Sending…'; btn.disabled = true;
     const body = {player_id: target.id, note: $('r-note').value, website: ''};
     if (mode === 'direct') body.token = token;
-    post('players/remove', body).then(function(j){
+    post('players/remove', body, mode === 'admin').then(function(j){
       form.hidden = true; $('removeRow').hidden = true; $('cardDone').hidden = false;
-      $('cardDoneText').textContent = j.removed ? 'Done. Your card has been taken down.' : 'Request sent. The card comes down once the admin confirms it.';
+      $('cardDoneText').textContent = j.removed ? (mode === 'admin' ? 'Done. The card has been taken down. It is in the WordPress bin if you want it back.' : 'Done. Your card has been taken down.') : 'Request sent. The card comes down once the admin confirms it.';
       if (j.removed) load();
     }).catch(function(err){ status.textContent = API ? err.message : 'Preview only: nothing was sent.'; }).then(function(){ btn.disabled = false; });
   });
@@ -673,6 +789,7 @@ button{font:inherit;color:inherit}
   /* ---------- boot ---------- */
   const q = new URLSearchParams(location.search);
   load().then(function(){
+    checkAdmin();
     const id = parseInt(q.get('edit'), 10), tok = q.get('token');
     if (!id || !tok) return;
     history.replaceState(null, '', location.pathname);   // keep the link out of the address bar and history

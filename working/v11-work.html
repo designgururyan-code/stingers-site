@@ -1646,7 +1646,11 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .excuses__track span::after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;border-radius:50%;background:var(--or);transform:translateY(-50%)}
 @keyframes excuseRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.excuses__track{animation:none;flex-wrap:wrap;width:auto;padding-left:200px}}
-@media (max-width:680px){.excuses__label{font-size:9px;padding:0 14px 0 20px}}
+@media (max-width:680px){
+  /* phones: the orange label is a small tab sitting just above the scrolling text */
+  .excuses{padding:0 0 15px}
+  .excuses__label{position:static;display:inline-flex;font-size:8.5px;letter-spacing:.2em;padding:6px 12px 6px 20px;margin-bottom:13px;border-radius:0}
+}
 
 /* Stinger of the Week */
 .sotw{background:var(--bg);padding:clamp(72px,10vw,130px) 0;border-top:1px solid var(--line)}
@@ -1654,11 +1658,22 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .sotw__photo{position:relative;aspect-ratio:4/5;background:var(--c1);border-radius:3px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px var(--line);transform:rotate(-2deg)}
 .sotw__photo img{width:100%;height:100%;object-fit:cover;display:block}
 .sotw__badge{
-  position:absolute;right:-14px;top:-14px;width:104px;height:104px;border-radius:50%;background:var(--or);color:#0A1628;
-  display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(12deg);
-  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;line-height:1.35;text-transform:uppercase;
-  box-shadow:0 10px 24px -8px rgba(0,0,0,.6);
+  position:absolute;right:-26px;top:-26px;width:128px;height:128px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #16294a, #0A1628 70%);
+  box-shadow:0 0 0 2px var(--or), 0 0 0 7px #0A1628, 0 0 0 8px rgba(244,121,32,.45), 0 18px 34px -10px rgba(0,0,0,.75);
+  display:grid;place-items:center;
 }
+.sotw__ring{position:absolute;inset:0;width:100%;height:100%;animation:sotwSpin 22s linear infinite}
+.sotw__ring text{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;fill:var(--or);text-transform:uppercase}
+.sotw__star{width:38px;height:38px;fill:var(--or);filter:drop-shadow(0 0 10px rgba(244,121,32,.55))}
+@keyframes sotwSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sotw__ring{animation:none}}
+.sotw__nick{display:block;color:var(--or)}
+.sotw__nick[hidden]{display:none}
+.sotw__full{display:block}
+.sotw__nick:not([hidden]) + .sotw__full{font-size:clamp(20px,2.3vw,30px);font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--ink);margin-top:14px}
+.sotw__aka{display:block;margin:-6px 0 16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.sotw__aka[hidden]{display:none}
 .sotw__photo-wrap{position:relative;max-width:420px}
 .sotw__eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--or)}
 .sotw__name{font-family:var(--sans);font-weight:800;font-size:clamp(40px,6vw,84px);letter-spacing:-.03em;line-height:1;color:var(--ink);margin:14px 0 18px;overflow-wrap:anywhere}
@@ -1670,7 +1685,20 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 @media (max-width:760px){
   .sotw__inner{grid-template-columns:1fr;gap:36px}
   .sotw__photo-wrap{max-width:300px}
-  .sotw__badge{width:86px;height:86px;font-size:8.5px;right:-10px;top:-10px}
+  .sotw__badge{width:104px;height:104px;right:-16px;top:-20px}
+  .sotw__star{width:30px;height:30px}
+}
+@media (max-width:680px){
+  /* phones: smaller centred portrait with the text under it, all inside one panel */
+  .sotw{padding:56px 18px 64px}
+  .sotw__inner{gap:30px;padding:46px 30px 40px;background:var(--c3);border:1px solid var(--line);border-radius:6px;text-align:center;justify-items:center}
+  .sotw__photo-wrap{width:100%;max-width:210px;margin:0 auto}
+  .sotw__badge{width:86px;height:86px;right:-22px;top:-22px}
+  .sotw__star{width:24px;height:24px}
+  .sotw__name{font-size:clamp(34px,10vw,44px);margin:12px 0 26px}
+  .sotw__aka{margin:-8px 0 18px}
+  .sotw__line{font-size:16px;margin:0 auto}
+  .sotw__more{margin-top:22px}
 }
 
 /* FAQ */
@@ -1937,11 +1965,16 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
   <div class="sotw__inner">
     <div class="sotw__photo-wrap rv">
       <div class="sotw__photo"><img id="sotwImg" src="" alt="" loading="lazy"></div>
-      <span class="sotw__badge" id="sotwBadge" aria-hidden="true">Stinger<br>of the<br>week</span>
+      <span class="sotw__badge" id="sotwBadge" aria-hidden="true">
+        <svg class="sotw__ring" viewBox="0 0 120 120"><defs><path id="sotwArc" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+          <text><textPath href="#sotwArc" id="sotwRingText" textLength="270">STINGER OF THE WEEK ★ STINGER OF THE WEEK ★ </textPath></text></svg>
+        <svg class="sotw__star" viewBox="0 0 24 24"><path d="M12 2.6l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.8 6.2 20.2l1.5-6.5-5-4.4 6.6-.6z"/></svg>
+      </span>
     </div>
     <div class="rv">
       <span class="sotw__eyebrow" id="sotwEyebrow">Stinger of the Week</span>
-      <h2 class="sotw__name" id="sotwName"></h2>
+      <h2 class="sotw__name"><span class="sotw__nick" id="sotwNick" hidden></span><span class="sotw__full" id="sotwName"></span></h2>
+      <span class="sotw__aka" id="sotwAka" hidden></span>
       <p class="sotw__line" id="sotwLine"></p>
       <span class="sotw__date" id="sotwDate"></span>
       <a class="sotw__more" id="sotwMore" href="players/" hidden>Meet the rest of the squad <span aria-hidden="true">→</span></a>
@@ -2629,23 +2662,39 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       if (j.photo){ img.src = j.photo; img.alt = j.name; } else { img.closest('.sotw__photo-wrap').hidden = true; sec.querySelector('.sotw__inner').style.gridTemplateColumns = '1fr'; }
       sec.hidden = false;
     }
-    if (/[?&]demo=1/.test(location.search)) show({found: true, name: 'Your Name Here', line: 'Sample only. Turned up, stretched for the first time since 2019, and still pulled something.', photo: 'life-train-1.jpg', date: 'this week'});
+    if (/[?&]demo=2/.test(location.search)){ api = function(){ return Promise.resolve({players:[{name:'Sample Player',nick:'Hammy, Soft Tissue',id:1,bio:'Sample only. Has never knowingly stretched. Second sentence that should not show.',pos_think:'Midfield',pos_actual:'Bench',photos:[{url:'life-train-1.jpg'}]}]}); }; featured(); }
+    else if (/[?&]demo=1/.test(location.search)) show({found: true, name: 'Your Name Here', line: 'Sample only. Turned up, stretched for the first time since 2019, and still pulled something.', photo: 'life-train-1.jpg', date: 'this week'});
     else api('stinger-of-the-week').then(function(j){ if (j && j.found && j.name) show(j); else featured(); }).catch(function(){});
     // No Stinger of the Week yet: feature a player card instead (a different one each day)
     function featured(){
       api('players').then(function(j){
-        const list = ((j && j.players) || []).filter(function(p){ return p.bio || p.pos_think || p.pos_actual || (p.photos && p.photos.length); });
-        if (!list.length) return;
-        const withPhoto = list.filter(function(p){ return p.photos && p.photos.length; });
-        const pool = withPhoto.length ? withPhoto : list;
-        const p = pool[Math.floor(Date.now() / 86400000) % pool.length];
-        let line = p.bio || '';
-        if (line.length > 240) line = line.slice(0, 237).replace(/\s+\S*$/, '') + '…';
+        // Only cards with a photo, a "thinks they play" and a bio get featured
+        const pool = ((j && j.players) || []).filter(function(p){ return p.bio && p.pos_think && p.photos && p.photos.length; });
+        if (!pool.length) return;
+        pool.sort(function(a, b){ return a.id - b.id; });   // stable order, so the daily rotation does not skip anyone
+        const p = pool[Math.floor((Date.now() + 36000000) / 86400000) % pool.length];   // changes at midnight Cairns time
+        const bio = p.bio.trim();
+        const parts = bio.split('\n')[0].match(/[^.!?]+[.!?]*\s*/g) || [bio];   // first sentence, plus the next if the first is only a few words
+        let line;
+        line = parts[0] + (parts[0].trim().length < 25 && parts[1] ? parts[1] : '');
+        line = line.trim();
+        if (line.length > 150) line = line.slice(0, 147).replace(/\s+\S*$/, '');
+        if (line.length < bio.length) line = line.replace(/[.,;:\s]+$/, '') + '…';
         const pos = [p.pos_think ? 'Thinks they play: ' + p.pos_think : '', p.pos_actual ? 'Actually plays: ' + p.pos_actual : ''].filter(Boolean).join(' · ');
         document.getElementById('sotwEyebrow').textContent = 'Featured Stinger';
-        document.getElementById('sotwBadge').innerHTML = 'Featured<br>Stinger';
-        show({found: true, name: p.nick ? p.name + ' “' + p.nick.split(',')[0].trim() + '”' : p.name, line: line || pos, photo: (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].large || p.photos[0])) || '', date: ''});
+        document.getElementById('sotwRingText').textContent = 'FEATURED STINGER ★ FEATURED STINGER ★ ';
+        show({found: true, name: p.name, line: line || pos, photo: (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].large || p.photos[0])) || '', date: ''});
         document.getElementById('sotwDate').textContent = line ? pos : '';
+        const nicks = (p.nick || '').split(',').map(function(n){ return n.trim(); }).filter(Boolean);
+        if (nicks.length){
+          const nk = document.getElementById('sotwNick'); nk.textContent = '“' + nicks[0] + '”'; nk.hidden = false;
+          if (nicks.length > 1){ const aka = document.getElementById('sotwAka'); aka.textContent = 'Also answers to ' + nicks.slice(1).join(', '); aka.hidden = false; }
+        }
+        const more = document.getElementById('sotwMore'), url = 'players/#p-' + p.id;
+        more.href = url; more.firstChild.textContent = 'See the full card ';
+        [sec.querySelector('.sotw__photo-wrap'), sec.querySelector('.sotw__name')].forEach(function(n){
+          if (!n) return; n.style.cursor = 'pointer'; n.addEventListener('click', function(){ location.href = url; });
+        });
         document.getElementById('sotwMore').hidden = false;
       }).catch(function(){});
     }

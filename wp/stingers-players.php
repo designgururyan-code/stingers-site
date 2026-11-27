@@ -21,6 +21,8 @@ function stg_player_fields() {
     return array(
         'nick'       => 80,
         'age'        => 20,
+        'number'     => 3,
+        'since'      => 4,
         'clubs'      => 160,
         'awards'     => 160,
         'pos_think'  => 60,
@@ -33,6 +35,8 @@ function stg_player_field_labels() {
     return array(
         'nick'       => 'Nickname(s)',
         'age'        => 'Age bracket',
+        'number'     => 'Jumper number',
+        'since'      => 'First season at the Stingers (year)',
         'clubs'      => 'Previous clubs',
         'awards'     => 'Awards',
         'pos_think'  => 'Position I think I play',
@@ -78,6 +82,10 @@ function stg_player_input($p) {
         $out[$key] = $v;
     }
     if (!in_array($out['age'], stg_age_brackets(), true)) { $out['age'] = ''; }
+    // Jumper number: digits only. First season: a sensible four-digit year.
+    $out['number'] = substr(preg_replace('/\D/', '', $out['number']), 0, 3);
+    $yr = (int) preg_replace('/\D/', '', $out['since']);
+    $out['since'] = ($yr >= 1980 && $yr <= (int) gmdate('Y') + 1) ? (string) $yr : '';
     return $out;
 }
 
@@ -90,7 +98,7 @@ function stg_player_photo_ids($post_id) {
 function stg_player_photo_list($ids) {
     $out = array();
     foreach ($ids as $aid) {
-        $url = wp_get_attachment_image_url($aid, 'large');
+        $url = wp_get_attachment_image_url($aid, 'full');   // the photo as uploaded: WordPress's resized copies are smaller and recompressed, which looked soft
         if ($url) { $out[] = array('id' => (int) $aid, 'url' => $url); }
     }
     return $out;
@@ -182,6 +190,18 @@ function stg_player_apply($post_id, $name, $fields, $photo_ids) {
         stg_player_drop_photos(array_diff($old, $new));
     }
 }
+
+/* ---------- admin editing from the live players page ----------
+ * A logged-in editor/admin visiting /players/ gets an "Edit" button on every card.
+ * The page asks admin-ajax for a REST nonce (only handed to logged-in editors, same-origin only),
+ * then sends it with saves so WordPress recognises the logged-in user. */
+function stg_player_is_admin() { return is_user_logged_in() && current_user_can('edit_others_posts'); }
+add_action('wp_ajax_stg_admin_pass', function () {
+    nocache_headers();
+    if (!current_user_can('edit_others_posts')) { wp_send_json(array('admin' => false)); }
+    wp_send_json(array('admin' => true, 'nonce' => wp_create_nonce('wp_rest')));
+});
+add_action('wp_ajax_nopriv_stg_admin_pass', function () { nocache_headers(); wp_send_json(array('admin' => false)); });
 
 /* ---------- edit links ---------- */
 
@@ -325,6 +345,13 @@ add_action('rest_api_init', function () {
             $p = $req->get_json_params();
             if (!is_array($p)) { $p = $req->get_params(); }
             if (!empty($p['website'])) { return stg_p_reply(array('ok' => true, 'removed' => false)); }
+            if (stg_player_is_admin()) {
+                $rid  = isset($p['player_id']) ? (int) $p['player_id'] : 0;
+                $rpost = $rid ? get_post($rid) : null;
+                if (!$rpost || $rpost->post_type !== 'stg_player') { return stg_p_reply(array('error' => 'Could not find that card.'), 404); }
+                wp_trash_post($rid);   // stays in the wp-admin bin, can be restored
+                return stg_p_reply(array('ok' => true, 'removed' => true));
+            }
             if (!stg_p_rate_ok('premove', 5, 3600)) { return stg_p_reply(array('error' => 'Too many tries. Give it an hour.'), 429); }
             $id   = isset($p['player_id']) ? (int) $p['player_id'] : 0;
             $post = $id ? get_post($id) : null;
@@ -370,10 +397,11 @@ add_action('rest_api_init', function () {
             $p    = $req->get_params();
             $id   = isset($p['player_id']) ? (int) $p['player_id'] : 0;
             $post = $id ? get_post($id) : null;
-            if (!$post || $post->post_type !== 'stg_player' || !in_array($post->post_status, array('publish', 'draft'), true) || !stg_player_token_ok($id, isset($p['token']) ? (string) $p['token'] : '')) {
+            if (!$post || $post->post_type !== 'stg_player' || !in_array($post->post_status, array('publish', 'draft'), true) || !(stg_player_is_admin() || stg_player_token_ok($id, isset($p['token']) ? (string) $p['token'] : ''))) {
                 return stg_p_reply(array('error' => 'That edit link has expired or is not right. Ask for a fresh one.'), 403);
             }
-            if (!stg_p_rate_ok('psave', 20, 3600)) { return stg_p_reply(array('error' => 'Easy on the save button. Try again shortly.'), 429); }
+            $by_admin = stg_player_is_admin();
+            if (!$by_admin && !stg_p_rate_ok('psave', 20, 3600)) { return stg_p_reply(array('error' => 'Easy on the save button. Try again shortly.'), 429); }
             $name = isset($p['name']) ? stg_p_clean($p['name'], 60) : '';
             if ($name === '') { return stg_p_reply(array('error' => 'The card needs a name.'), 400); }
             $before = stg_player_public($post);
@@ -393,7 +421,7 @@ add_action('rest_api_init', function () {
             if (wp_list_pluck($before['photos'], 'id') !== wp_list_pluck($after['photos'], 'id')) {
                 $changes[] = 'Photos: changed (now ' . count($after['photos']) . ')';
             }
-            if ($changes) {
+            if ($changes && !$by_admin) {   // no need to tell the admin about their own edits
                 wp_mail(
                     stg_player_notify_to(),
                     ($was_hidden ? 'New player card is up — ' : 'Player card edited — ') . $after['name'],
