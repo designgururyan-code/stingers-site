@@ -1701,7 +1701,8 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .sotw__more{display:inline-flex;gap:10px;align-items:center;margin-top:26px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--or);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:6px}
 .sotw__more:hover{color:var(--ink)}
 .sotw__more[hidden]{display:none}
-.sotw__date{display:block;margin-top:22px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.sotw__line{white-space:pre-line}
+.sotw__date{display:block;white-space:pre-line;line-height:2;margin-top:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 @media (max-width:760px){
   .sotw__inner{grid-template-columns:1fr;gap:36px}
   .sotw__photo-wrap{max-width:300px}
@@ -2696,7 +2697,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         line = line.trim();
         if (line.length > 150) line = line.slice(0, 147).replace(/\s+\S*$/, '');
         if (line.length < bio.length) line = line.replace(/[.,;:\s]+$/, '') + '…';
-        const pos = [p.pos_think ? 'Thinks they play: ' + p.pos_think : '', p.pos_actual ? 'Actually plays: ' + p.pos_actual : ''].filter(Boolean).join(' · ');
+        const pos = [p.pos_think ? 'Thinks they play: ' + p.pos_think : '', p.pos_actual ? 'Actually plays: ' + p.pos_actual : ''].filter(Boolean).join('\n');
         document.getElementById('sotwEyebrow').textContent = 'Featured Stinger';
         document.getElementById('sotwRingText').textContent = 'FEATURED STINGER ★ FEATURED STINGER ★ ';
         show({found: true, name: p.name, line: line || pos, photo: (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].large || p.photos[0])) || '', date: ''});
