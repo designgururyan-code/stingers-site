@@ -1579,9 +1579,13 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 /* ---- Stinger Life: rotating photos (cards 01–03) + video slot (card 04) ---- */
 .life-slides img{position:absolute;inset:0;opacity:0;z-index:0;transition:none}
 .life-slides img.is-prev{opacity:1;z-index:1}
-.life-slides img.is-on{opacity:1;z-index:2;animation:lifeWipeUp 1.15s cubic-bezier(.72,0,.18,1) both}
-.life-slides[data-wipe="side"] img.is-on{animation-name:lifeWipeSide}
-.life-slides[data-wipe="diag"] img.is-on{animation-name:lifeWipeDiag}
+.life-slides img.is-on{opacity:1;z-index:2;animation:lifeFade .9s ease both}
+@keyframes lifeFade{from{opacity:0}to{opacity:1}}
+/* tap (or click) a photo to see the next one; dots show how many and which */
+.life-slides{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.life-dots{position:absolute;left:0;right:0;bottom:12px;z-index:5;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.life-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(10,22,40,.25);transition:width .25s ease,background .25s ease}
+.life-dots span.is-on{background:var(--or);width:18px;border-radius:3px}
 .life-slides img,.moment-card:hover .life-slides img{transform:none!important}
 @keyframes lifeWipeUp{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes lifeWipeSide{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
@@ -3056,14 +3060,32 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         const imgs = box.querySelectorAll('img');
         if (imgs.length < 2) return;
         const delay = parseInt(box.dataset.delay || '0', 10);
-        const idx = Math.max(0, Math.floor((now - delay) / HOLD)) % imgs.length;
+        const key = imgs[0].getAttribute('src');            // same for a card and its phone-slider clone
+        const idx = (key in manual) ? manual[key] % imgs.length : Math.max(0, Math.floor((now - delay) / HOLD)) % imgs.length;
+        let dots = box.querySelector('.life-dots');
+        if (!dots){ dots = document.createElement('div'); dots.className = 'life-dots'; dots.setAttribute('aria-hidden', 'true'); for (let d = 0; d < imgs.length; d++) dots.appendChild(document.createElement('span')); box.appendChild(dots); }
         const next = imgs[idx];
-        if (next.classList.contains('is-on')) return;
+        if (next.classList.contains('is-on')){ if (!dots.children[idx].classList.contains('is-on')) Array.prototype.forEach.call(dots.children, function(sp, k){ sp.classList.toggle('is-on', k === idx); }); return; }
         if (!(next.complete && next.naturalWidth)){ next.loading = 'eager'; return; }   // not downloaded yet — retry next tick
         imgs.forEach(function(im){ im.classList.toggle('is-prev', im.classList.contains('is-on')); });
         imgs.forEach(function(im){ im.classList.toggle('is-on', im === next); });
+        Array.prototype.forEach.call(dots.children, function(sp, k){ sp.classList.toggle('is-on', k === idx); });
       });
     }
+    // Tapping a photo shows the next one and stops that card rotating by itself
+    const manual = {};
+    document.addEventListener('click', function(e){
+      const box = e.target.closest ? e.target.closest('[data-slides]') : null;
+      if (!box) return;
+      const imgs = box.querySelectorAll('img');
+      if (imgs.length < 2) return;
+      const key = imgs[0].getAttribute('src');
+      let cur = 0; imgs.forEach(function(im, k){ if (im.classList.contains('is-on')) cur = k; });
+      if (key in manual) cur = manual[key];   // count quick taps even while the next photo is still loading
+      manual[key] = (cur + 1) % imgs.length;
+      const nx = imgs[manual[key]]; nx.loading = 'eager';
+      tick();
+    });
     setInterval(tick, 250);
     // Card 04 reel: clips play one after another, and only while the card is on screen.
     // 'ended' does not bubble, so listen in the capture phase (also covers the mobile slider's cloned card).
