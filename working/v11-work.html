@@ -1721,6 +1721,21 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
   .sotw__line{font-size:16px;margin:0 auto}
   .sotw__more{margin-top:22px}
 }
+/* Featured Stinger sits in one footy-card panel with a big faint club logo coming in from the bottom-right corner. No border or shadow. */
+.sotw__inner{position:relative;overflow:hidden;background:linear-gradient(135deg,#0e1b36,#0b172c 60%);border-radius:6px}
+.sotw__inner::after{content:"";position:absolute;right:-9%;bottom:-24%;width:58%;aspect-ratio:1;background:url(https://cairnsstingers.com.au/wp-content/uploads/2026/04/STINGERSLOGO.-2png.webp) center/contain no-repeat;opacity:.06;filter:grayscale(1) brightness(2);pointer-events:none;z-index:0}
+.sotw__inner > *{position:relative;z-index:1}
+@media (min-width:681px){
+  .sotw__inner{max-width:1120px;padding:clamp(48px,5vw,72px) clamp(40px,5vw,80px)}
+  /* desktop: the player's own photo, large and see-through, on the right of the panel, fading out to the left */
+  .sotw__inner::after{right:0;top:0;bottom:0;width:62%;aspect-ratio:auto;background:var(--ghost,none) center 22%/cover no-repeat #3d5380;background-blend-mode:luminosity;opacity:.16;filter:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 38%,#000 78%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 38%,#000 78%)}
+}
+@media (max-width:680px){
+  .sotw__inner{border:0;background:linear-gradient(160deg,#0e1b36,#0b172c 70%)}
+  .sotw__inner::after{width:105%;right:-34%;bottom:-9%}
+  .sotw__aka{line-height:1.9}
+}
 
 /* FAQ */
 .faq{background:var(--c3);padding:clamp(96px,13vw,170px) 0;border-top:1px solid var(--line)}
@@ -2676,7 +2691,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       document.getElementById('sotwLine').textContent = j.line || '';
       document.getElementById('sotwDate').textContent = j.date ? 'Awarded ' + j.date : '';
       const img = document.getElementById('sotwImg');
-      if (j.photo){ img.src = j.photo; img.alt = j.name; } else { img.closest('.sotw__photo-wrap').hidden = true; sec.querySelector('.sotw__inner').style.gridTemplateColumns = '1fr'; }
+      if (j.photo){ img.src = j.photo; img.alt = j.name; sec.querySelector('.sotw__inner').style.setProperty('--ghost', 'url("' + String(j.photo).replace(/["\\\n]/g, '') + '")'); } else { img.closest('.sotw__photo-wrap').hidden = true; sec.querySelector('.sotw__inner').style.gridTemplateColumns = '1fr'; }
       sec.hidden = false;
     }
     if (/[?&]demo=2/.test(location.search)){ api = function(){ return Promise.resolve({players:[{name:'Sample Player',nick:'Hammy, Soft Tissue',id:1,bio:'Sample only. Has never knowingly stretched. Second sentence that should not show.',pos_think:'Midfield',pos_actual:'Bench',photos:[{url:'life-train-1.jpg'}]}]}); }; featured(); }
