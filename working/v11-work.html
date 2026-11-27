@@ -184,7 +184,7 @@ a{color:inherit;text-decoration:none}
 .matchpill{
   position:absolute;top:96px;right:clamp(20px,3vw,40px);z-index:10;
   display:inline-flex;align-items:center;gap:10px;
-  padding:8px 14px;border-radius:999px;
+  padding:10px 14px;border-radius:0;
   background:rgba(10,22,40,.6);border:1px solid var(--line-2);backdrop-filter:blur(10px);
   font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);
 }
@@ -1632,6 +1632,26 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .imin__msg{font-family:var(--sans);font-size:12.5px;color:var(--orl);margin-top:8px}
 .imin__msg:empty{display:none}
 
+/* Training layout: headline sits in the left column so the Wednesday card lines up with its top; who's-in sits under the countdown */
+.recruit__bring .recruit__title{margin-bottom:clamp(40px,5vw,72px);font-size:clamp(42px,5.6vw,78px)}
+.when-card .imin{margin:22px 0 28px;border-color:var(--bo);background:rgba(244,121,32,.06)}
+.recruit__shots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,20px);margin-top:clamp(36px,4.5vw,56px)}
+.when-card__shot{position:relative;aspect-ratio:1/1;margin:0;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.when-card__shot img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.when-card__shot figcaption{position:absolute;left:0;bottom:0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#0A1628;background:var(--or);padding:6px 10px}
+/* Hero, top right: a squared panel with the countdown and who's in for Wednesday (desktop). On phones the who's-in box sits in the Wednesday card. */
+.heropanel{position:absolute;top:96px;right:clamp(20px,3vw,40px);z-index:10;width:292px;padding:18px 18px 16px;border-radius:4px;background:rgba(10,22,40,.72);border:1px solid var(--line-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 50px -24px rgba(0,0,0,.7)}
+.heropanel::before{content:"";position:absolute;top:-1px;left:-1px;width:56px;height:2px;background:var(--or)}
+.heropanel .matchpill{position:static;display:flex;padding:0 0 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.heropanel__slot:empty{display:none}
+.heropanel .imin{margin:14px 0 0;padding:0;border:0;background:none}
+.heropanel .imin__count{font-size:44px}
+.heropanel .imin__form input[name="name"]{font-size:14px;padding:10px 11px}
+.heropanel .imin__go{padding:0 14px}
+#iminCard:empty{display:none}
+@media (max-width:768px){.heropanel{display:none}}
+@media (max-width:680px){.recruit__bring .recruit__title{font-size:clamp(28px,8vw,40px);margin-bottom:28px}}
+
 /* excuses ticker */
 .excuses{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--c3);padding:18px 0}
 .excuses__label{
@@ -1890,13 +1910,13 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       <span class="recruit__welcome">Men &amp; women · every skill level</span>
     </div>
 
-    <h2 class="recruit__title" data-reveal="">
-      Haven't kicked<br>
-      in years? <span class="em">Perfect.</span>
-    </h2>
-
     <div class="recruit__grid">
       <div class="recruit__bring">
+        <h2 class="recruit__title" data-reveal="">
+          Haven't kicked<br>
+          in years?<br>
+          <span class="em">Perfect.</span>
+        </h2>
         <span class="recruit__label" data-reveal="">What to bring</span>
         <div class="recruit__cards">
           <div class="bring-card" data-reveal="">
@@ -1918,7 +1938,6 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       </div>
 
       <aside class="recruit__when">
-        <span class="recruit__label" data-reveal="">Find us</span>
         <div class="when-card" data-reveal="">
           <div class="when-card__day">Wednesday</div>
           <div class="when-card__time">5:00 – 6:00 PM</div>
@@ -1927,19 +1946,6 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
           <div class="when-card__venue">Watson's Oval #2, Manunda</div>
           <div class="when-card__addr">91–97 Macnamara St, Manunda QLD 4870</div>
           <p class="when-card__note">No booking, no fitness test. Venue occasionally moves, so check our socials before your first run.</p>
-          <div class="imin" id="imin">
-            <div class="imin__head"><span class="imin__count" id="iminCount">0</span><span class="imin__label">in for Wednesday</span></div>
-            <ul class="imin__names" id="iminNames" aria-label="Who's in this week"></ul>
-            <p class="imin__empty" id="iminEmpty">Nobody yet. Be the hero the group chat needs.</p>
-            <form class="imin__form" id="iminForm" novalidate>
-              <label class="trap" for="iminName">Your first name or nickname</label>
-              <input id="iminName" name="name" type="text" maxlength="24" placeholder="First name or nickname" autocomplete="given-name">
-              <input class="trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <button class="imin__go" type="submit">I'm in</button>
-            </form>
-            <button class="imin__out" id="iminOut" type="button" hidden>I'm out (tight hammy)</button>
-            <p class="imin__msg" id="iminMsg" role="status" aria-live="polite"></p>
-          </div>
           <div class="when-card__ctas">
             <a href="https://www.google.com/maps/dir/?api=1&amp;destination=91-97+Macnamara+St+Manunda+QLD+4870" class="when-cta when-cta--primary" data-open-map aria-haspopup="dialog">
               <span>Get directions</span>
@@ -2599,6 +2605,16 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       }
     }
     tick(); setInterval(tick, 1000);
+  })();
+
+  // The who's-in box lives in the hero panel on desktop and in the Wednesday card on phones (the desktop hero is hidden there)
+  (function(){
+    const box = document.getElementById('imin'), hero = document.getElementById('iminHero'), card = document.getElementById('iminCard');
+    if (!box || !hero || !card) return;
+    const mq = window.matchMedia('(max-width:768px)');
+    function place(){ const to = mq.matches ? card : hero; if (box.parentNode !== to) to.appendChild(box); }
+    place();
+    if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
   })();
 
   // ============ I'M IN THIS WEEK ============

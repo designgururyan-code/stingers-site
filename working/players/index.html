@@ -191,8 +191,16 @@ button{font:inherit;color:inherit}
 .pc__dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:all .25s ease}
 .pc__dots span.is-on{background:var(--or);width:18px;border-radius:3px}
 .pc__age{position:absolute;top:12px;left:12px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:var(--or);color:#0A1628;padding:5px 9px;border-radius:2px}
-.pc__num{position:absolute;top:10px;right:12px;font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 14px rgba(4,10,20,.85),0 0 2px rgba(4,10,20,.9)}
-.pc__num::before{content:"#";font-size:.5em;font-weight:700;color:var(--or);margin-right:2px;vertical-align:.55em}
+.pc__num{position:absolute;right:-6px;bottom:-.2em;pointer-events:none;font-weight:800;font-size:clamp(110px,11vw,150px);line-height:1;letter-spacing:-.06em;color:rgba(255,255,255,.34);text-shadow:0 2px 24px rgba(4,10,20,.35);font-variant-numeric:tabular-nums}
+/* hover (mouse only): card lifts with an orange glow, photo eases in, a light sweeps across */
+.pc__rail{transition:transform .9s cubic-bezier(.16,.84,.3,1)}
+.pc__photos::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .grid .pc.is-in:hover{transform:translateY(-8px);border-color:var(--or);box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 46px -12px rgba(244,121,32,.5)}
+  .grid .pc{transition:opacity .6s ease,transform .45s cubic-bezier(.16,.84,.3,1),border-color .3s ease,box-shadow .45s ease}
+  .grid .pc:hover .pc__rail{transform:scale(1.06)}
+  .grid .pc:hover .pc__photos::after{transform:translateX(120%);transition:transform .9s ease}
+}
 .pc__body{display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1}
 .pc__scroll{display:flex;flex-direction:column;gap:14px;height:176px;overflow-y:auto;padding-right:10px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:#3d6ea8 transparent}
 .pc__scroll::-webkit-scrollbar{width:5px}
@@ -238,14 +246,14 @@ button{font:inherit;color:inherit}
   .grid .pc__tap{display:block;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-top:6px;padding-top:9px;border-top:1px solid var(--line)}
   .grid .pc__age{top:8px;left:8px;font-size:9px;padding:4px 6px}
   .grid .pc__dots{bottom:8px}
-  .grid .pc__num{top:7px;right:8px;font-size:22px}
+  .grid .pc__num{font-size:74px;right:-4px}
   .grid .ph{padding:12px;gap:8px}
   .grid .ph b{font-size:9px;letter-spacing:.14em}
   .grid .ph i{font-size:11px;line-height:1.35}
 }
 /* the whole card, opened from a small one */
 .modal__panel.view__panel{width:min(400px,calc(100% - 36px));padding:0;overflow:hidden;display:flex;flex-direction:column}
-.view__scroll .pc__num{top:auto;bottom:14px;right:14px}
+.view__scroll .pc__num{font-size:130px}
 .modal__panel.view__panel .modal__close{z-index:3;background:rgba(10,22,40,.78)}
 .view__scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#5b94d6 transparent}
 .view__scroll::-webkit-scrollbar{width:6px}
@@ -529,7 +537,6 @@ button{font:inherit;color:inherit}
     }
     photos.appendChild(rail);
     if (p.age) photos.appendChild(el('span', 'pc__age', p.age));
-    if (p.number){ const num = el('span', 'pc__num', p.number); num.setAttribute('aria-label', 'Jumper number ' + p.number); photos.appendChild(num); }
     const n = rail.children.length;
     if (n > 1){
       const dots = el('div', 'pc__dots');
@@ -566,7 +573,7 @@ button{font:inherit;color:inherit}
     }
     const yrs = p.since ? new Date().getFullYear() - parseInt(p.since, 10) + 1 : 0;
     const since = p.since ? 'Since ' + p.since + (yrs > 1 ? ' · season ' + yrs : yrs === 1 ? ' · first season' : '') : '';
-    [['At the Stingers', since], ['Previous clubs', p.clubs], ['Awards', p.awards]].forEach(function(row){
+    [['Jumper number', p.number ? '#' + p.number : ''], ['At the Stingers', since], ['Previous clubs', p.clubs], ['Awards', p.awards]].forEach(function(row){
       if (!row[1]) return;
       const dl = el('dl', 'pc__row'); dl.appendChild(el('dt', '', row[0])); dl.appendChild(el('dd', '', row[1])); scroll.appendChild(dl);
     });
@@ -607,7 +614,7 @@ button{font:inherit;color:inherit}
     $('ticker').hidden = !nicks.length;
     const cards = grid.querySelectorAll('.pc');
     if ('IntersectionObserver' in window){
-      const io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, {threshold: 0.08});
+      const io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ const t = e.target; t.classList.add('is-in'); io.unobserve(t); setTimeout(function(){ t.style.transitionDelay = ''; }, 900); } }); }, {threshold: 0.08});
       cards.forEach(function(c, i){ c.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(c); });
     } else cards.forEach(function(c){ c.classList.add('is-in'); });
     // Arrived from the home page's featured player (players/#p-123): go to that card and light it up
