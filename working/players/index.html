@@ -270,7 +270,10 @@ button{font:inherit;color:inherit}
 .view__nav:hover{color:var(--or);border-color:var(--or)}
 .view__nav--prev{left:max(10px,calc(50% - 460px - 62px))}
 .view__nav--next{right:max(10px,calc(50% - 460px - 62px))}
-@media (max-width:640px){.view__nav{width:36px;height:36px;top:32%;background:rgba(10,22,40,.9)}.view__nav--prev{left:2px}.view__nav--next{right:2px}}
+/* phones and touch screens: no arrows, swipe instead; a small hint shows briefly the first time */
+@media (max-width:640px),(hover:none){.view__nav{display:none}}
+.view__hint{position:absolute;z-index:4;left:50%;bottom:22px;transform:translate(-50%,8px);font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#0A1628;background:var(--or);padding:8px 14px;border-radius:2px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+.view__hint.is-on{opacity:1;transform:translate(-50%,0)}
 #linkModal .modal__lead{margin-bottom:26px}
 .view__scroll{overflow-x:hidden}
 /* bigger screens: the full card opens wide, photo on the left and every detail on the right with no inner scroll box */
@@ -510,6 +513,7 @@ button{font:inherit;color:inherit}
     <button class="modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <div class="view__scroll" id="viewBody" tabindex="0"></div>
   </div>
+  <span class="view__hint" id="viewHint" aria-hidden="true">Swipe for the next player</span>
   <button class="view__nav view__nav--prev" id="viewPrev" type="button" aria-label="Previous player"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
   <button class="view__nav view__nav--next" id="viewNext" type="button" aria-label="Next player"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
 </div>
@@ -590,7 +594,28 @@ button{font:inherit;color:inherit}
   }
   function openView(p, i){
     showView(i);
-    if (!$('viewModal').classList.contains('is-open')) open($('viewModal'));
+    if (!$('viewModal').classList.contains('is-open')){ open($('viewModal')); swipeHint(); }
+  }
+  // Touch: swipe left or right on the pop-up for the next or previous player (a card's own photo strip keeps its swipe when it has several photos)
+  (function(){
+    const m = $('viewModal'); let x0 = 0, y0 = 0, on = false;
+    m.addEventListener('touchstart', function(e){
+      const t = e.touches[0]; const rail = e.target.closest('.pc__rail');
+      on = !(rail && rail.children.length > 1) && !e.target.closest('button');
+      x0 = t.clientX; y0 = t.clientY;
+    }, {passive: true});
+    m.addEventListener('touchend', function(e){
+      if (!on) return; on = false;
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) showView(viewIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }, {passive: true});
+  })();
+  // The swipe hint: once per visit, on touch screens only, fades after a few seconds
+  function swipeHint(){
+    if (!(window.matchMedia('(max-width:640px)').matches || window.matchMedia('(hover:none)').matches)) return;
+    try { if (sessionStorage.getItem('stg_swipe_hint')) return; sessionStorage.setItem('stg_swipe_hint', '1'); } catch(e){}
+    const h = $('viewHint'); h.classList.add('is-on');
+    setTimeout(function(){ h.classList.remove('is-on'); }, 3200);
   }
   // Arrows (and the left/right keys) step through the squad without closing the pop-up
   $('viewPrev').addEventListener('click', function(){ showView(viewIdx - 1, -1); });

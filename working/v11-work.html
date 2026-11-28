@@ -1673,7 +1673,10 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .hero__lines,.card__overlay::after{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;image-rendering:pixelated;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 3h1v1H0zM1 2h1v1H1zM2 1h1v1H2zM3 0h1v1H3z'/%3E%3C/svg%3E") 0 0/4px 4px repeat}
 .hero__lines{z-index:3}
-.card__overlay::after{content:""}
+.card__overlay::after{content:none}
+/* phones: the pattern sits on the card itself (the overlay layer is isolated, so blending inside it never reached the video); overlay blend, lighter, so the footage colour comes through */
+.mob .card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:overlay;opacity:.3;image-rendering:pixelated;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 3h1v1H0zM1 2h1v1H1zM2 1h1v1H2zM3 0h1v1H3z'/%3E%3C/svg%3E") 0 0/4px 4px repeat}
 /* "Men & women · every skill level" sits straight after the "02 Come and Train" label, in quiet grey, instead of floating top right in cyan */
 .recruit__head{justify-content:flex-start;gap:10px 18px}
 .recruit__welcome{color:var(--dim)}
@@ -1766,6 +1769,20 @@ body .recruit__intro,body .about__body,body .faq__sub,body .join__body,body .spo
   .sotw__aka{margin:-8px 0 18px}
   .sotw__line{font-size:16px;margin:0 auto}
   .sotw__more{margin-top:22px}
+}
+/* Featured Stinger on phones: under the description, the facts sit in a left column (label over value, no boxes) and the two links in a right column */
+@media (max-width:680px){
+  #sotw .sotw__headsub::before{display:none}
+  #sotw .sotw__inner > div:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;width:100%}
+  #sotw .sotw__name,#sotw .sotw__line,#sotw .sotw__aka{grid-column:1 / -1}
+  #sotw .sotw__date:empty{display:none}
+  #sotw .sotw__date{grid-column:1 / -1}
+  #sotw .sotw__tags{grid-column:1;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:14px;margin-top:26px;text-align:left}
+  #sotw .sotw__tag{border:0;background:none;padding:0;border-radius:0;font-size:15px;line-height:1.3}
+  #sotw .sotw__tag i{display:block;margin:0 0 4px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+  #sotw .sotw__actions{grid-column:2;flex-direction:column;align-items:stretch;justify-content:center;gap:16px;margin-top:26px;text-align:center}
+  #sotw .sotw__actions .sotw__more{justify-content:center;padding:13px 12px;font-size:10px;letter-spacing:.12em;gap:6px}
+  #sotw .sotw__squad{align-self:center;font-size:10px;letter-spacing:.14em}
 }
 /* Featured Stinger entrance: heading, photo, seal, name, text, tags and buttons arrive one after another on first view */
 #sotw.anim .sotw__head,#sotw.anim .sotw__photo,#sotw.anim .sotw__badge,#sotw.anim .sotw__name,#sotw.anim .sotw__line,#sotw.anim .sotw__tag,#sotw.anim .sotw__actions{opacity:0;transition:opacity .7s ease,transform .9s cubic-bezier(.16,.84,.3,1)}
