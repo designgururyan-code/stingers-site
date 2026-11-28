@@ -1584,15 +1584,16 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 /* tap (or click) a photo to see the next one; dots show how many and which */
 .life-slides{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .life-dots{position:absolute;left:0;right:0;bottom:12px;z-index:5;display:flex;justify-content:center;gap:6px;pointer-events:none}
-.life-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(10,22,40,.25);transition:width .25s ease,background .25s ease}
+.life-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:none;border:0;transition:width .25s ease,background .25s ease}
 .life-dots span.is-on{background:var(--or);width:18px;border-radius:3px}
 .life-slides img,.moment-card:hover .life-slides img{transform:none!important}
 @keyframes lifeWipeUp{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes lifeWipeSide{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes lifeWipeDiag{from{clip-path:polygon(0 0,0 0,0 0,0 0)}to{clip-path:polygon(0 0,220% 0,0 220%,0 0)}}
 .moment-card__photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.life-reel video{opacity:0;transition:opacity .45s ease}
-.life-reel video.is-on{opacity:1}
+.life-reel video{opacity:0;z-index:0;transition:opacity .8s ease}
+.life-reel video.is-prev{opacity:1;z-index:1;transition:none}
+.life-reel video.is-on{opacity:1;z-index:2}
 @media (prefers-reduced-motion:reduce){.life-slides img.is-on{animation:none}}
 
 /* ============ QUICK WINS (27 Nov 2026): countdown, I'm in, excuses ticker, Stinger of the Week, FAQ ============ */
@@ -1763,6 +1764,54 @@ body .recruit__intro,body .about__body,body .faq__sub,body .join__body,body .spo
   .sotw__line{font-size:16px;margin:0 auto}
   .sotw__more{margin-top:22px}
 }
+/* Featured Stinger entrance: heading, photo, seal, name, text, tags and buttons arrive one after another on first view */
+#sotw.anim .sotw__head,#sotw.anim .sotw__photo,#sotw.anim .sotw__badge,#sotw.anim .sotw__name,#sotw.anim .sotw__line,#sotw.anim .sotw__tag,#sotw.anim .sotw__actions{opacity:0;transition:opacity .7s ease,transform .9s cubic-bezier(.16,.84,.3,1)}
+#sotw.anim .sotw__head{transform:translateY(16px)}
+#sotw.anim .sotw__photo{transform:translateX(-46px) rotate(-8deg)}
+#sotw.anim .sotw__badge{transform:scale(.3) rotate(-70deg);transition:opacity .4s ease,transform .8s cubic-bezier(.34,1.56,.64,1)}
+#sotw.anim .sotw__name{transform:translateY(34px)}
+#sotw.anim .sotw__line,#sotw.anim .sotw__actions{transform:translateY(20px)}
+#sotw.anim .sotw__tag{transform:translateY(14px)}
+#sotw.anim .sotw__inner::after{transition:opacity 1.4s ease .5s}
+#sotw.anim:not(.is-seen) .sotw__inner::after{opacity:0}
+#sotw.anim.is-seen .sotw__head,#sotw.anim.is-seen .sotw__name,#sotw.anim.is-seen .sotw__line,#sotw.anim.is-seen .sotw__tag,#sotw.anim.is-seen .sotw__actions,#sotw.anim.is-seen .sotw__badge{opacity:1;transform:none}
+#sotw.anim.is-seen .sotw__photo{opacity:1;transform:rotate(-2deg)}
+#sotw.anim.is-seen .sotw__photo{transition-delay:.1s}
+#sotw.anim.is-seen .sotw__name{transition-delay:.28s}
+#sotw.anim.is-seen .sotw__line{transition-delay:.44s}
+#sotw.anim.is-seen .sotw__tag:nth-child(1){transition-delay:.58s}
+#sotw.anim.is-seen .sotw__tag:nth-child(2){transition-delay:.68s}
+#sotw.anim.is-seen .sotw__tag:nth-child(3){transition-delay:.78s}
+#sotw.anim.is-seen .sotw__actions{transition-delay:.92s}
+#sotw.anim.is-seen .sotw__badge{transition-delay:.7s}
+/* For business box: a banner. The photo fills the whole box with the player on the right; a navy gradient covers the left so the heading, text and button sit together on solid colour. */
+.backer{position:relative;overflow:hidden;isolation:isolate;border-color:var(--line);background:#0c1830}
+.backer__copy,.backer__cta{position:relative;z-index:3}
+.backer__photo{position:absolute;inset:0;z-index:1;pointer-events:none}
+.backer__photo img{position:absolute;right:-13%;top:50%;height:132%;width:auto;max-width:none;transform:translateY(-54%);display:block;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 16%,rgba(0,0,0,.7) 32%,#000 48%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 16%,rgba(0,0,0,.7) 32%,#000 48%)}
+.backer__photo::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,#0c1830 0%,rgba(12,24,48,.9) 30%,rgba(12,24,48,.5) 48%,rgba(12,24,48,0) 68%),
+  linear-gradient(180deg,rgba(12,24,48,.35) 0%,rgba(12,24,48,0) 30%,rgba(12,24,48,0) 75%,rgba(12,24,48,.45) 100%)}
+@media (min-width:761px){
+  .backer{grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;row-gap:26px;min-height:clamp(320px,29vw,420px)}
+  .backer__copy{grid-column:1;grid-row:1}
+  .backer__cta{grid-column:1;grid-row:2;justify-self:start}
+}
+@media (max-width:760px){
+  .backer{padding-top:0}
+  .backer__photo{position:relative;inset:auto;width:calc(100% + 2 * clamp(28px,4vw,48px));margin:0 calc(-1 * clamp(28px,4vw,48px));height:280px;order:-1;overflow:hidden}
+  .backer__photo img{right:auto;left:50%;top:auto;bottom:0;height:118%;transform:translateX(-50%);-webkit-mask-image:none;mask-image:none}
+  .backer__photo::after{background:linear-gradient(180deg,rgba(12,24,48,0) 55%,#0c1830 100%)}
+}
+/* Register: the jumper turns front-to-back-to-front between the headline and the sign-up text */
+@media (min-width:881px){.join__inner{grid-template-columns:1fr auto 1.1fr;gap:clamp(28px,4vw,64px)}}
+.join__jumper{position:relative;width:clamp(220px,23vw,330px);aspect-ratio:600/986;justify-self:center;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.join__jumper[data-reveal]{opacity:1!important;transform:none!important}
+.join__jumper video,.join__jumper img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.join__jumper video{opacity:0}
+.join__jumper.is-live video.is-front{opacity:1}
+.join__jumper.is-live img{opacity:0}
+@media (max-width:880px){.join__jumper{width:min(260px,66vw);margin:0 auto}}
 /* Featured Stinger, right side: three levels only. Name block, one line of text, a row of small fact tags, then a button. */
 .sotw__head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;width:min(1120px,100% - 48px);margin:0 auto 22px}
 .sotw__headsub{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
@@ -2076,7 +2125,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
 <section class="sotw" id="sotw" hidden>
   <div class="sotw__head"><span class="sotw__eyebrow" id="sotwEyebrow">Stinger of the Week</span><span class="sotw__headsub" id="sotwHeadSub"></span></div>
   <div class="sotw__inner">
-    <div class="sotw__photo-wrap rv">
+    <div class="sotw__photo-wrap">
       <div class="sotw__photo"><img id="sotwImg" src="" alt="" loading="lazy"><span class="sotw__ptags" id="sotwPTags" hidden></span></div>
       <span class="sotw__badge" id="sotwBadge" aria-hidden="true">
         <svg class="sotw__ring" viewBox="0 0 120 120"><defs><path id="sotwArc" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
@@ -2084,7 +2133,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         <img class="sotw__crest" src="https://cairnsstingers.com.au/wp-content/uploads/2026/04/STINGERSLOGO.-2png.webp" alt="" width="64" height="64">
       </span>
     </div>
-    <div class="rv">
+    <div>
       <h2 class="sotw__name"><span class="sotw__nick" id="sotwNick" hidden></span><span class="sotw__full" id="sotwName"></span></h2>
       <span class="sotw__aka" id="sotwAka" hidden></span>
       <p class="sotw__line" id="sotwLine"></p>
@@ -2163,6 +2212,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
           <div class="moment-card__photo life-reel" data-reel>
             <video class="is-on" src="life-travel.mp4" poster="life-travel.webp" width="720" height="900" autoplay muted playsinline preload="metadata" aria-label="A Stingers player leaning out of the team van on the way to an away game"></video>
             <video src="life-travel-2.mp4" width="720" height="900" muted playsinline preload="metadata" aria-label="A Stingers player packing a suitcase for an away trip"></video>
+            <video src="life-travel-3.mp4" width="720" height="900" muted playsinline preload="metadata" aria-label="Stingers players piling out of a van and running to the beach"></video>
           </div>
           <div class="moment-card__rule"></div>
           <span class="moment-card__num">04</span>
@@ -2210,6 +2260,12 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       <span class="join__eyebrow" data-reveal=""><span class="num">05</span>Join the Stingers</span>
       <h2 class="join__title" data-reveal="">Your jumper's <br class="join__title-break"><span class="em">waiting.</span></h2>
       <span class="join__sub" data-reveal="">2027 registrations opening soon</span>
+    </div>
+
+    <div class="join__jumper" data-reveal="">
+      <video id="jumperSpin" class="is-front" muted playsinline preload="none" width="600" height="986" aria-label="The Cairns Stingers jumper turning a full circle to show the front and the back"></video>
+      <video id="jumperSpinB" muted playsinline preload="none" width="600" height="986" aria-hidden="true"></video>
+      <img id="jumperStill" src="guernsey-360-v3-still.webp" alt="" width="600" height="986">
     </div>
 
     <div class="join__right">
@@ -2271,6 +2327,7 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         <h3 class="join__sponsor__title">Back the Stingers.</h3>
         <p class="join__sponsor__body">Put your name on the jumper and in front of the club, our families and the Cairns footy community. We keep sponsorship simple, local and good value. Enquire about our packages.</p>
       </div>
+      <div class="backer__photo"><img src="backer-sponsors-wide.webp" alt="A Stingers player pointing at the sponsor logos on the back of his jumper" width="1600" height="903" loading="lazy"></div>
       <button type="button" class="join__sponsor__cta backer__cta" data-open-sponsor aria-haspopup="dialog">
         <span>Become a sponsor</span>
         <span class="join__sponsor__cta__arrow" aria-hidden="true">→</span>
@@ -2795,6 +2852,13 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
       const img = document.getElementById('sotwImg');
       if (j.photo){ img.src = j.photo; img.alt = j.name; sec.querySelector('.sotw__inner').style.setProperty('--ghost', 'url("' + String(j.photo).replace(/["\\\n]/g, '') + '")'); } else { img.closest('.sotw__photo-wrap').hidden = true; sec.querySelector('.sotw__inner').style.gridTemplateColumns = '1fr'; }
       sec.hidden = false;
+      // Bring the pieces in one after another the first time the section scrolls into view
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!calm && 'IntersectionObserver' in window && !sec.classList.contains('anim')){
+        sec.classList.add('anim');
+        const io = new IntersectionObserver(function(en){ if (en[0].isIntersecting){ sec.classList.add('is-seen'); io.disconnect(); } }, {threshold: 0.28});
+        io.observe(sec);
+      }
     }
     if (/[?&]demo=2/.test(location.search)){ api = function(){ return Promise.resolve({players:[{name:'Sample Player',nick:'Hammy, Soft Tissue',id:1,bio:'Sample only. Has never knowingly stretched. Second sentence that should not show.',pos_think:'Midfield',pos_actual:'Bench',age:'40s',number:'26',photos:[{url:'life-train-1.jpg'}]}]}); }; featured(); }
     else if (/[?&]demo=1/.test(location.search)) show({found: true, name: 'Your Name Here', line: 'Sample only. Turned up, stretched for the first time since 2019, and still pulled something.', photo: 'life-train-1.jpg', date: 'this week'});
@@ -3089,15 +3153,27 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
     setInterval(tick, 250);
     // Card 04 reel: clips play one after another, and only while the card is on screen.
     // 'ended' does not bubble, so listen in the capture phase (also covers the mobile slider's cloned card).
-    document.addEventListener('ended', function(e){
-      const v = e.target;
-      const box = v && v.closest ? v.closest('[data-reel]') : null;
-      if (!box) return;
+    // Each clip fades into the next over its last moments (so the next one comes up over the closing shot).
+    const REEL_FADE = 0.9;   // seconds before the end that the next clip starts fading in
+    function reelNext(v){
+      const box = v.closest('[data-reel]');
       const vids = Array.prototype.slice.call(box.querySelectorAll('video'));
       const next = vids[(vids.indexOf(v) + 1) % vids.length];
+      if (next === v || next.classList.contains('is-on')) return;
       try { next.currentTime = 0; } catch(err){}
       const p = next.play(); if (p && p.catch) p.catch(function(){});
-      vids.forEach(function(x){ x.classList.toggle('is-on', x === next); });
+      vids.forEach(function(x){ x.classList.toggle('is-prev', x === v); x.classList.toggle('is-on', x === next); });
+    }
+    document.addEventListener('timeupdate', function(e){
+      const v = e.target;
+      if (!v || !v.closest || !v.closest('[data-reel]') || !v.classList.contains('is-on')) return;
+      if (v.duration && v.duration - v.currentTime <= REEL_FADE) reelNext(v);
+    }, true);
+    document.addEventListener('ended', function(e){
+      const v = e.target;
+      if (!v || !v.closest || !v.closest('[data-reel]')) return;
+      if (v.classList.contains('is-on')) reelNext(v);   // fallback if the fade never started
+      v.classList.remove('is-prev');
     }, true);
     document.querySelectorAll('[data-reel]').forEach(function(box){
       if (!('IntersectionObserver' in window)) return;
@@ -3107,6 +3183,52 @@ button.sponsor-logo{cursor:pointer;color:inherit;font:inherit}
         else { box.querySelectorAll('video').forEach(function(x){ try { x.pause(); } catch(err){} }); }
       }, {threshold: 0.25}).observe(box);
     });
+  })();
+
+  // Register: the jumper spinning a full 360. A transparent-background video made with Higgsfield.
+  // Safari and every iOS browser need the HEVC file (.mov); everything else plays the WebM.
+  // Browsers stall for a moment when a looping video restarts, which showed as a jolt once per turn. So two copies take turns:
+  // just before one ends, the other (already loaded and parked on its first frame) starts and is swapped in.
+  (function(){
+    const A = document.getElementById('jumperSpin'), B = document.getElementById('jumperSpinB');
+    if (!A || !B || !A.play) return;
+    const box = A.parentNode;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ua = navigator.userAgent;
+    const apple = /iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox|Android/.test(ua));
+    const SRC = apple ? 'guernsey-360-v3.mov' : 'guernsey-360-v3.webm';
+    const LEAD = 0.05;                       // seconds before the end at which the other copy takes over
+    let cur = A, nxt = B, loaded = false, visible = false, raf = 0, swapping = false;
+    function safePlay(v){ const p = v.play(); if (p && p.catch) p.catch(function(){}); }
+    function swap(){
+      if (swapping) return; swapping = true;
+      const old = cur; cur = nxt; nxt = old;
+      safePlay(cur);
+      cur.classList.add('is-front'); nxt.classList.remove('is-front');
+      setTimeout(function(){ try { nxt.pause(); nxt.currentTime = 0; } catch(e){} swapping = false; }, 180);
+    }
+    function watch(){
+      raf = 0;
+      if (!visible) return;
+      if (cur.duration && !cur.paused && cur.duration - cur.currentTime <= LEAD) swap();
+      raf = requestAnimationFrame(watch);
+    }
+    [A, B].forEach(function(v){
+      v.addEventListener('ended', function(){ if (v === cur) swap(); });   // safety net if the watch missed it
+      v.addEventListener('error', function(){ box.classList.remove('is-live'); });
+    });
+    A.addEventListener('playing', function(){ box.classList.add('is-live'); });
+    function start(){
+      if (!loaded){ loaded = true; A.src = SRC; B.src = SRC; B.preload = 'auto'; B.load(); }
+      safePlay(cur);
+      if (!raf) raf = requestAnimationFrame(watch);
+    }
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(en){
+        visible = en[0].isIntersecting;
+        if (visible) start(); else { try { cur.pause(); } catch(e){} }
+      }, {rootMargin: '250px'}).observe(box);
+    } else { visible = true; start(); }
   })();
 
   // "Back the Stingers" block — simple one-shot reveal

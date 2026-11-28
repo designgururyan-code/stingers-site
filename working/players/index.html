@@ -137,7 +137,12 @@ button{font:inherit;color:inherit}
 @media (max-width:1100px){.nav__links{display:none}.nav__burger{display:block}}
 
 /* head */
-.head{padding:calc(78px + clamp(56px,9vw,120px)) 0 clamp(28px,4vw,48px)}
+.head{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(520px,74vh,760px);padding:78px 0 0}
+.head .wrap{position:relative;z-index:2;width:100%;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
+.head::before{content:"";position:absolute;z-index:0;top:78px;right:0;bottom:0;width:min(64%,1100px);background:url(../about-bg.jpg) 30% 22%/cover no-repeat;opacity:.62;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 30%,#000 68%),linear-gradient(180deg,#000 0,#000 72%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 30%,#000 68%),linear-gradient(180deg,#000 0,#000 72%,transparent 100%);mask-composite:intersect}
+@media (max-width:760px){.head{min-height:0}.head::before{width:100%;opacity:.3;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 78%);mask-image:linear-gradient(180deg,#000 0,transparent 78%)}}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--or);margin-bottom:22px}
 .eyebrow b{font-weight:600;color:var(--ink);background:var(--org);border:1px solid var(--bo);padding:3px 8px;border-radius:4px;font-size:10px}
 .head h1{font-weight:800;font-size:clamp(44px,8vw,112px);letter-spacing:-.035em;line-height:.94;text-transform:uppercase;max-width:14ch}
@@ -184,6 +189,14 @@ button{font:inherit;color:inherit}
 .ph i{font-style:normal;font-size:13px;color:var(--mute);max-width:22ch;line-height:1.45}
 .pc__arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:rgba(10,22,40,.72);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s ease,border-color .2s ease}
 .pc__photos:hover .pc__arrow,.pc__arrow:focus-visible{opacity:1}
+/* with a mouse, small arrows are always there when a card has more than one photo */
+@media (hover:hover){.pc__arrow{opacity:.85;width:30px;height:30px;font-size:13px}}
+/* card details: label on the left, value on the right, thin dividers */
+.pc__facts{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:0;margin:0;border-top:1px solid var(--line)}
+.pc__facts dt,.pc__facts dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0;min-height:40px;box-sizing:border-box}
+.pc__facts dt{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:13px 16px 10px 0;white-space:nowrap}
+.pc__facts dd{font-size:13px;line-height:1.5;color:#c3cfe2;overflow-wrap:anywhere}
+.pc__facts dd.is-bio{white-space:pre-line}
 .pc__arrow:hover{border-color:var(--or);color:var(--or)}
 .pc__arrow--prev{left:10px}.pc__arrow--next{right:10px}
 @media (hover:none){.pc__arrow{display:none}}
@@ -202,11 +215,11 @@ button{font:inherit;color:inherit}
   .grid .pc:hover .pc__photos::after{transform:translateX(120%);transition:transform .9s ease}
 }
 .pc__body{display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1}
-.pc__scroll{display:flex;flex-direction:column;gap:14px;height:176px;overflow-y:auto;padding-right:10px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:#3d6ea8 transparent}
+.pc__scroll{display:flex;flex-direction:column;gap:14px;height:176px;overflow-y:auto;padding-right:10px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:rgba(244,121,32,.6) transparent}
 .pc__scroll::-webkit-scrollbar{width:5px}
 .pc__scroll::-webkit-scrollbar-track{background:transparent}
-.pc__scroll::-webkit-scrollbar-thumb{background:#3d6ea8;border-radius:3px}
-.pc__scroll:hover::-webkit-scrollbar-thumb{background:#5b94d6}
+.pc__scroll::-webkit-scrollbar-thumb{background:rgba(244,121,32,.5);border-radius:3px}
+.pc__scroll:hover::-webkit-scrollbar-thumb{background:var(--or)}
 .pc__scroll:focus-visible{outline:1px solid var(--line-2);outline-offset:4px}
 .pc__scroll > *{flex-shrink:0}
 .pc__name{height:36px;display:flex;align-items:center}
@@ -222,7 +235,7 @@ button{font:inherit;color:inherit}
 .pc__pos{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .pc__pos div{background:var(--c3);padding:11px 12px;min-width:0}
 .pc__pos dt,.pc__row dt{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
-.pc__pos dd{font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.pc__pos dd{font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .pc__pos div:last-child dd{color:var(--cyl)}
 .pc__row dd{font-size:14px;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
 .pc__bio{font-size:14.5px;line-height:1.6;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
@@ -253,12 +266,36 @@ button{font:inherit;color:inherit}
 }
 /* the whole card, opened from a small one */
 .modal__panel.view__panel{width:min(400px,calc(100% - 36px));padding:0;overflow:hidden;display:flex;flex-direction:column}
+/* bigger screens: the full card opens wide, photo on the left and every detail on the right with no inner scroll box */
+@media (min-width:641px){
+  .modal__panel.view__panel{width:min(920px,calc(100% - 48px))}
+  .view__scroll .pc{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);align-items:stretch}
+  .view__scroll .pc__photos{aspect-ratio:auto;min-height:520px;height:100%}
+  .view__scroll .pc__body{padding:44px 40px 32px}
+  .view__scroll .pc__name{font-size:clamp(30px,3vw,40px)}
+  .view__scroll .pc__facts dd,.view__scroll .pc__pos dd{font-size:14px}
+  .grid .pc__photos,.grid .pc__name,.grid .pc__nick{cursor:pointer}
+  /* the pop-up never grows taller than this; longer cards scroll inside the right-hand side */
+  .modal__panel.view__panel{max-height:min(var(--view-max,640px),calc(100dvh - 48px))}
+  .view__scroll{display:flex;overflow:hidden;min-height:0}
+  .view__scroll .pc{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .view__scroll .pc__photos{min-height:0}
+  .view__scroll .pc__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(244,121,32,.6) transparent}
+  .view__scroll .pc__body::-webkit-scrollbar{width:6px}
+  .view__scroll .pc__body::-webkit-scrollbar-thumb{background:rgba(244,121,32,.6);border-radius:3px}
+  .view__scroll .pc__name{line-height:1.28}
+  .view__scroll .pc__name span{display:block}
+}
+/* no line under the last row (the bio): the button's own divider follows it */
+.pc__facts dt:last-of-type,.pc__facts dd:last-of-type{border-bottom:0}
+.pc__facts dd.is-pair{display:flex;align-items:center;flex-wrap:wrap;gap:0 9px;white-space:nowrap}
+.pc__sep{flex:none;width:3px;height:3px;border-radius:50%;background:var(--mute)}
 .view__scroll .pc__num{font-size:130px}
 .modal__panel.view__panel .modal__close{z-index:3;background:rgba(10,22,40,.78)}
-.view__scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#5b94d6 transparent}
+.view__scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(244,121,32,.7) transparent}
 .view__scroll::-webkit-scrollbar{width:6px}
 .view__scroll::-webkit-scrollbar-track{background:transparent}
-.view__scroll::-webkit-scrollbar-thumb{background:#5b94d6;border-radius:3px}
+.view__scroll::-webkit-scrollbar-thumb{background:rgba(244,121,32,.7);border-radius:3px}
 .view__scroll .pc{border:0;border-radius:0;opacity:1;transform:none;transition:none}
 .view__scroll .pc__scroll{height:auto;overflow:visible;padding-right:0;margin-right:0}
 .view__scroll .pc__name span{white-space:normal}
@@ -364,7 +401,7 @@ button{font:inherit;color:inherit}
 
 <main class="squad">
   <div class="wrap">
-    <div class="squad__meta"><span id="count">Loading the squad…</span><span class="hint-desk">Swipe the photos</span><span class="hint-phone">Tap a card</span></div>
+    <div class="squad__meta"><span id="count">Loading the squad…</span><span class="hint-phone">Tap a card</span></div>
     <div class="grid" id="grid" aria-live="polite"></div>
   </div>
 </main>
@@ -522,7 +559,11 @@ button{font:inherit;color:inherit}
     const card = el('article', 'pc');
     if (p.id && !full) card.id = 'p-' + p.id;
     if (!full){
-      card.addEventListener('click', function(e){ if (phone.matches && !e.target.closest('button')) openView(p, i); });
+      // Phones: tap anywhere on the small card. Bigger screens: click the photo or the name to open the full card.
+      card.addEventListener('click', function(e){
+        if (e.target.closest('button')) return;
+        if (phone.matches || e.target.closest('.pc__photos, .pc__name, .pc__nick')) openView(p, i);
+      });
       card.addEventListener('keydown', function(e){ if (phone.matches && e.target === card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openView(p, i); } });
       card.tabIndex = phone.matches ? 0 : -1;
     }
@@ -572,12 +613,19 @@ button{font:inherit;color:inherit}
       scroll.appendChild(dl);
     }
     const yrs = p.since ? new Date().getFullYear() - parseInt(p.since, 10) + 1 : 0;
-    const since = p.since ? 'Since ' + p.since + (yrs > 1 ? ' · season ' + yrs : yrs === 1 ? ' · first season' : '') : '';
-    [['Jumper number', p.number ? '#' + p.number : ''], ['At the Stingers', since], ['Previous clubs', p.clubs], ['Awards', p.awards]].forEach(function(row){
+    const since = p.since ? 'Since ' + p.since : '';
+    const sinceExtra = p.since ? (yrs > 1 ? 'season ' + yrs : yrs === 1 ? 'first season' : '') : '';
+    // One table for everything under the positions: every row has the same label column and the same divider. Bio goes last.
+    const facts = el('dl', 'pc__facts');
+    [['Number', p.number ? '#' + p.number : ''], ['Stinger', since], ['Past clubs', p.clubs], ['Awards', p.awards], ['Bio', p.bio]].forEach(function(row){
       if (!row[1]) return;
-      const dl = el('dl', 'pc__row'); dl.appendChild(el('dt', '', row[0])); dl.appendChild(el('dd', '', row[1])); scroll.appendChild(dl);
+      facts.appendChild(el('dt', '', row[0]));
+      if (row[0] === 'Stinger' && sinceExtra){
+        // "Since 2020" and "season 7" on one baseline with a centred dot and equal space either side
+        const dd = el('dd', 'is-pair'); dd.appendChild(el('span', '', row[1])); dd.appendChild(el('i', 'pc__sep')); dd.appendChild(el('span', '', sinceExtra)); facts.appendChild(dd);
+      } else facts.appendChild(el('dd', row[0] === 'Bio' ? 'is-bio' : '', row[1]));
     });
-    if (p.bio) scroll.appendChild(el('p', 'pc__bio', p.bio));
+    if (facts.children.length) scroll.appendChild(facts);
     if (!scroll.children.length) scroll.appendChild(el('p', 'pc__blank', 'Nothing on the card yet. Probably still warming up.'));
     else scroll.tabIndex = 0;
     body.appendChild(scroll);
@@ -586,8 +634,9 @@ button{font:inherit;color:inherit}
       adm.addEventListener('click', function(){ if (full) close($('viewModal')); openCard('admin', p); });
       body.appendChild(adm);
     }
-    const edit = el('button', 'pc__edit', 'This is me. Update my card →'); edit.type = 'button';
-    edit.addEventListener('click', function(){ if (full) close($('viewModal')); openCard('suggest', p); });
+    // Changing a card always goes through the emailed edit link (sent only to the PlayHQ email on the card)
+    const edit = el('button', 'pc__edit', 'This is me. Email me my edit link →'); edit.type = 'button';
+    edit.addEventListener('click', function(){ if (full) close($('viewModal')); $('linkStatus').textContent = ''; open($('linkModal')); });
     body.appendChild(edit);
     card.appendChild(body);
     return card;
