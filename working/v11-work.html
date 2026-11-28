@@ -1678,6 +1678,9 @@ button.join__sponsor__cta,button.join__primary{cursor:pointer;font-family:var(--
 .recruit__head{justify-content:flex-start;gap:10px 18px}
 .recruit__welcome{color:var(--dim)}
 @media (min-width:681px){.recruit__welcome::before{content:"";display:inline-block;width:28px;height:1px;background:var(--line-2);margin-right:18px}}
+/* "2027 registrations opening soon": when it wraps, give the lines a little more room and keep the orange stroke level with the first line */
+.join__sub{line-height:1.75;align-items:flex-start}
+.join__sub::before{flex:none;margin-top:calc(.875em - .5px)}
 /* intro line under the headline, then "All you need" as numbered rows with dividers (all screen sizes) */
 .recruit__bring .recruit__title{margin-bottom:22px}
 .recruit__intro{font-family:var(--sans);font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--dim);margin:0 0 clamp(36px,4.5vw,60px)}

@@ -139,7 +139,7 @@ button{font:inherit;color:inherit}
 /* head */
 .head{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(520px,74vh,760px);padding:78px 0 0}
 .head .wrap{position:relative;z-index:2;width:100%;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
-.head::before{content:"";position:absolute;z-index:0;top:78px;right:0;bottom:0;width:min(64%,1100px);background:url(../about-bg.jpg) 30% 22%/cover no-repeat;opacity:.62;
+.head::before{content:"";position:absolute;z-index:0;top:78px;right:0;bottom:0;width:min(64%,1100px);background:url(squad-hero.webp) 50% 38%/cover no-repeat;opacity:.7;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 30%,#000 68%),linear-gradient(180deg,#000 0,#000 72%,transparent 100%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 30%,#000 68%),linear-gradient(180deg,#000 0,#000 72%,transparent 100%);mask-composite:intersect}
 @media (max-width:760px){.head{min-height:0}.head::before{width:100%;opacity:.3;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 78%);mask-image:linear-gradient(180deg,#000 0,transparent 78%)}}
@@ -266,6 +266,13 @@ button{font:inherit;color:inherit}
 }
 /* the whole card, opened from a small one */
 .modal__panel.view__panel{width:min(400px,calc(100% - 36px));padding:0;overflow:hidden;display:flex;flex-direction:column}
+.view__nav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:rgba(10,22,40,.82);border:1px solid var(--line-2);transition:color .2s ease,border-color .2s ease,background .2s ease}
+.view__nav:hover{color:var(--or);border-color:var(--or)}
+.view__nav--prev{left:max(10px,calc(50% - 460px - 62px))}
+.view__nav--next{right:max(10px,calc(50% - 460px - 62px))}
+@media (max-width:640px){.view__nav{width:36px;height:36px;top:32%;background:rgba(10,22,40,.9)}.view__nav--prev{left:2px}.view__nav--next{right:2px}}
+#linkModal .modal__lead{margin-bottom:26px}
+.view__scroll{overflow-x:hidden}
 /* bigger screens: the full card opens wide, photo on the left and every detail on the right with no inner scroll box */
 @media (min-width:641px){
   .modal__panel.view__panel{width:min(920px,calc(100% - 48px))}
@@ -288,7 +295,8 @@ button{font:inherit;color:inherit}
 }
 /* no line under the last row (the bio): the button's own divider follows it */
 .pc__facts dt:last-of-type,.pc__facts dd:last-of-type{border-bottom:0}
-.pc__facts dd.is-pair{display:flex;align-items:center;flex-wrap:wrap;gap:0 9px;white-space:nowrap}
+.pc__facts dd.is-pair{display:flex;align-items:center;flex-wrap:nowrap;gap:0 9px;white-space:nowrap;min-width:0}
+.pc__facts dd.is-pair span{flex:none}
 .pc__sep{flex:none;width:3px;height:3px;border-radius:50%;background:var(--mute)}
 .view__scroll .pc__num{font-size:130px}
 .modal__panel.view__panel .modal__close{z-index:3;background:rgba(10,22,40,.78)}
@@ -502,6 +510,8 @@ button{font:inherit;color:inherit}
     <button class="modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <div class="view__scroll" id="viewBody" tabindex="0"></div>
   </div>
+  <button class="view__nav view__nav--prev" id="viewPrev" type="button" aria-label="Previous player"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+  <button class="view__nav view__nav--next" id="viewNext" type="button" aria-label="Next player"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
 </div>
 
 <!-- edit link request -->
@@ -550,11 +560,46 @@ button{font:inherit;color:inherit}
   /* ---------- cards ---------- */
   const phone = window.matchMedia('(max-width:640px)');
   // On phones the grid shows small cards (photo and name); tapping one opens the whole card in a pop-up.
-  function openView(p, i){
-    const body = $('viewBody'); body.innerHTML = '';
-    body.appendChild(buildCard(p, i, true)); body.scrollTop = 0;
-    open($('viewModal'));
+  let viewIdx = 0;
+  const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let viewBusy = false;
+  // dir: +1 = next (new card comes in from the right), -1 = previous, 0 = no animation (first open)
+  function showView(i, dir){
+    const body = $('viewBody');
+    const next = (i + players.length) % players.length;
+    function swap(){
+      viewIdx = next;
+      body.innerHTML = '';
+      const card = buildCard(players[viewIdx], viewIdx, true);
+      body.appendChild(card); body.scrollTop = 0;
+      return card;
+    }
+    const old = body.firstElementChild;
+    if (!dir || calmMotion || !old || !old.animate){ swap(); return; }
+    if (viewBusy) return;
+    viewBusy = true;
+    const out = old.animate([{opacity: 1, transform: 'translateX(0)'}, {opacity: 0, transform: 'translateX(' + (-dir * 28) + 'px)'}], {duration: 150, easing: 'ease-in', fill: 'forwards'});
+    out.onfinish = function(){
+      const card = swap();
+      // photo and details arrive together, the details a beat behind
+      card.animate([{opacity: 0, transform: 'translateX(' + (dir * 36) + 'px)'}, {opacity: 1, transform: 'translateX(0)'}], {duration: 380, easing: 'cubic-bezier(.16,.84,.3,1)'});
+      const b = card.querySelector('.pc__body');
+      if (b) b.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 0, transform: 'translateY(10px)', offset: .25}, {opacity: 1, transform: 'none'}], {duration: 460, easing: 'ease-out'});
+      viewBusy = false;
+    };
   }
+  function openView(p, i){
+    showView(i);
+    if (!$('viewModal').classList.contains('is-open')) open($('viewModal'));
+  }
+  // Arrows (and the left/right keys) step through the squad without closing the pop-up
+  $('viewPrev').addEventListener('click', function(){ showView(viewIdx - 1, -1); });
+  $('viewNext').addEventListener('click', function(){ showView(viewIdx + 1, 1); });
+  document.addEventListener('keydown', function(e){
+    if (!$('viewModal').classList.contains('is-open')) return;
+    if (e.key === 'ArrowLeft'){ e.preventDefault(); showView(viewIdx - 1, -1); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); showView(viewIdx + 1, 1); }
+  });
   function buildCard(p, i, full){
     const card = el('article', 'pc');
     if (p.id && !full) card.id = 'p-' + p.id;
