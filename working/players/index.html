@@ -215,11 +215,11 @@ button{font:inherit;color:inherit}
   .grid .pc:hover .pc__photos::after{transform:translateX(120%);transition:transform .9s ease}
 }
 .pc__body{display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1}
-.pc__scroll{display:flex;flex-direction:column;gap:14px;height:176px;overflow-y:auto;padding-right:10px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:rgba(244,121,32,.6) transparent}
+.pc__scroll{display:flex;flex-direction:column;gap:14px;height:176px;overflow-y:auto;padding-right:10px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:#35527f transparent}
 .pc__scroll::-webkit-scrollbar{width:5px}
 .pc__scroll::-webkit-scrollbar-track{background:transparent}
-.pc__scroll::-webkit-scrollbar-thumb{background:rgba(244,121,32,.5);border-radius:3px}
-.pc__scroll:hover::-webkit-scrollbar-thumb{background:var(--or)}
+.pc__scroll::-webkit-scrollbar-thumb{background:#35527f;border-radius:3px}
+.pc__scroll:hover::-webkit-scrollbar-thumb{background:#4a6da3}
 .pc__scroll:focus-visible{outline:1px solid var(--line-2);outline-offset:4px}
 .pc__scroll > *{flex-shrink:0}
 .pc__name{height:36px;display:flex;align-items:center}
@@ -276,6 +276,7 @@ button{font:inherit;color:inherit}
 .view__hint.is-on{opacity:1;transform:translate(-50%,0)}
 #linkModal .modal__lead{margin-bottom:26px}
 .view__scroll{overflow-x:hidden}
+.modal__panel.view__panel .modal__close svg{width:15px;height:15px}
 /* bigger screens: the full card opens wide, photo on the left and every detail on the right with no inner scroll box */
 @media (min-width:641px){
   .modal__panel.view__panel{width:min(920px,calc(100% - 48px))}
@@ -288,18 +289,19 @@ button{font:inherit;color:inherit}
   .grid .pc{cursor:pointer}
   .grid .pc__facts,.grid .pc__blank{display:none}
   .grid .pc__scroll{height:auto;overflow:visible;padding-right:0;margin-right:0}
-  .grid .pc__edit:not(.pc__edit--admin){display:none}
+  .grid .pc__edit:not(.pc__edit--admin){order:7;margin-top:0;border-top:0;padding-top:10px}
   .grid .pc__tap{display:block;order:5;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);transition:color .2s ease}
   .grid .pc:hover .pc__tap{color:var(--or)}
   .grid .pc__edit--admin{order:6;margin-top:0}
-  /* the pop-up never grows taller than this; longer cards scroll inside the right-hand side */
-  .modal__panel.view__panel{max-height:min(var(--view-max,640px),calc(100dvh - 48px))}
-  .view__scroll{display:flex;overflow:hidden;min-height:0}
+  /* every pop-up is the same height: the size Hutchy's card needs (520px). Shorter cards get the spare room, longer ones scroll on the right */
+  .modal__panel.view__panel{height:min(520px,calc(100dvh - 48px));max-height:none}
+  .view__scroll{display:flex;flex:1;overflow:hidden;min-height:0}
+  .view__scroll .pc{height:100%}
   .view__scroll .pc{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
   .view__scroll .pc__photos{min-height:0}
-  .view__scroll .pc__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(244,121,32,.6) transparent}
+  .view__scroll .pc__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#35527f transparent}
   .view__scroll .pc__body::-webkit-scrollbar{width:6px}
-  .view__scroll .pc__body::-webkit-scrollbar-thumb{background:rgba(244,121,32,.6);border-radius:3px}
+  .view__scroll .pc__body::-webkit-scrollbar-thumb{background:#35527f;border-radius:3px}
   .view__scroll .pc__name{line-height:1.28}
   .view__scroll .pc__name span{display:block}
 }
@@ -309,11 +311,11 @@ button{font:inherit;color:inherit}
 .pc__facts dd.is-pair span{flex:none}
 .pc__sep{flex:none;width:3px;height:3px;border-radius:50%;background:var(--mute)}
 .view__scroll .pc__num{font-size:130px}
-.modal__panel.view__panel .modal__close{z-index:3;background:rgba(10,22,40,.78)}
-.view__scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(244,121,32,.7) transparent}
+.modal__panel.view__panel .modal__close{width:32px;height:32px;top:12px;right:12px;z-index:3;background:rgba(10,22,40,.78)}
+.view__scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#35527f transparent}
 .view__scroll::-webkit-scrollbar{width:6px}
 .view__scroll::-webkit-scrollbar-track{background:transparent}
-.view__scroll::-webkit-scrollbar-thumb{background:rgba(244,121,32,.7);border-radius:3px}
+.view__scroll::-webkit-scrollbar-thumb{background:#35527f;border-radius:3px}
 .view__scroll .pc{border:0;border-radius:0;opacity:1;transform:none;transition:none}
 .view__scroll .pc__scroll{height:auto;overflow:visible;padding-right:0;margin-right:0}
 .view__scroll .pc__name span{white-space:normal}
