@@ -284,7 +284,14 @@ button{font:inherit;color:inherit}
   .view__scroll .pc__body{padding:44px 40px 32px}
   .view__scroll .pc__name{font-size:clamp(30px,3vw,40px)}
   .view__scroll .pc__facts dd,.view__scroll .pc__pos dd{font-size:14px}
-  .grid .pc__photos,.grid .pc__name,.grid .pc__nick{cursor:pointer}
+  /* grid cards stop at the playing positions; number, seasons, clubs, awards, bio and the edit link are in the pop-up */
+  .grid .pc{cursor:pointer}
+  .grid .pc__facts,.grid .pc__blank{display:none}
+  .grid .pc__scroll{height:auto;overflow:visible;padding-right:0;margin-right:0}
+  .grid .pc__edit:not(.pc__edit--admin){display:none}
+  .grid .pc__tap{display:block;order:5;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);transition:color .2s ease}
+  .grid .pc:hover .pc__tap{color:var(--or)}
+  .grid .pc__edit--admin{order:6;margin-top:0}
   /* the pop-up never grows taller than this; longer cards scroll inside the right-hand side */
   .modal__panel.view__panel{max-height:min(var(--view-max,640px),calc(100dvh - 48px))}
   .view__scroll{display:flex;overflow:hidden;min-height:0}
@@ -632,7 +639,7 @@ button{font:inherit;color:inherit}
       // Phones: tap anywhere on the small card. Bigger screens: click the photo or the name to open the full card.
       card.addEventListener('click', function(e){
         if (e.target.closest('button')) return;
-        if (phone.matches || e.target.closest('.pc__photos, .pc__name, .pc__nick')) openView(p, i);
+        openView(p, i);   // the whole card opens the full view, on every screen size
       });
       card.addEventListener('keydown', function(e){ if (phone.matches && e.target === card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openView(p, i); } });
       card.tabIndex = phone.matches ? 0 : -1;
